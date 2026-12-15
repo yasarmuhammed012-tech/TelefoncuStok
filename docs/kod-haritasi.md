@@ -29,6 +29,7 @@ Masaüstü ve web aynı Business katmanını kullanır. Bu yüzden çoğu akış
 | --- | --- |
 | `Domain/Urunler.cs` | `Urun` (soyut), `Telefon`, `Aksesuar` (soyut), `Kilif`, `SarjAleti`, `Kulaklik`, `Kategoriler`, `UrunFabrikasi` |
 | `Domain/Varliklar.cs` | `Kullanici`, `Satis`, `Rol` |
+| `Domain/Siparisler.cs` | `Sepet`, `SepetKalemi`, `Siparis`, `SiparisKalemi`, `SiparisDurumu` |
 | `Domain/Hatalar.cs` | `IsKuraliHatasi`, `YetkisizErisimHatasi` |
 
 ### KH-01 · Program açılışı ve giriş
@@ -109,6 +110,18 @@ Masaüstü ve web aynı Business katmanını kullanır. Bu yüzden çoğu akış
 | KH-10b | `Business/UrunServisi.cs → StokGirisi()` | Yetki kontrolü |
 | KH-10c | `Domain/Urunler.cs → Urun.StokEkle()` | Adet > 0 ise stoğu artırır |
 
+### KH-11 · Müşteri mağazası ve siparişler
+| Adım | Dosya → Metot | Ne yapar |
+| --- | --- | --- |
+| KH-11a | `Domain/Siparisler.cs → Sepet` / `Web/Sayfalar/MagazaSayfasi.razor → SepeteEkle()` | Sepete ekleme; adet stoğu geçemez |
+| KH-11b | `Business/Oturum.cs → KimlikServisi.KayitOl()` / `Web/Sayfalar/KayitSayfasi.razor` | Müşteri kaydı (e-posta, parola kuralları) |
+| KH-11c | `Business/UrunServisi.cs → Katalog()` / `MagazaSayfasi.razor` | Giriş gerektirmeyen vitrin; alış fiyatı dışarı verilmez |
+| KH-11d | `Web/Sayfalar/OdemeSayfasi.razor → SiparisVer()` → `Business/SiparisServisi.cs → SiparisVer()` → `Data/Depolar.cs → SiparisDeposu.Ekle()` | Teslimat + demo kart denetimi, stok düşümü, sipariş + satış kayıtları tek `SaveChanges` |
+| KH-11e | `Business/SiparisServisi.cs → DemoOdeme.Onayla()` | Luhn, son kullanma, CVC; para çekilmez, yalnızca son 4 hane saklanır |
+| KH-11f | `SiparisServisi.Siparislerim()` / `Web/Sayfalar/SiparislerimSayfasi.razor` | Müşterinin kendi siparişleri |
+| KH-11g | `SiparisServisi.TumSiparisler() / Ilerlet()` / `Web/Sayfalar/SiparislerSayfasi.razor`, `Desktop/SiparislerSekmesi.cs` | Dükkan: siparişleri listele, sonraki aşamaya geçir (`Siparis.Ilerlet()`) |
+| KH-11h | `SiparisServisi.IptalEt()` → `Siparis.IptalEt()` | İptal: stok geri eklenir, siparişe ait satışlar silinir |
+
 ---
 
 ## Testler hangi kuralı sınıyor?
@@ -119,4 +132,5 @@ Masaüstü ve web aynı Business katmanını kullanır. Bu yüzden çoğu akış
 | `UrunServisiTestleri.cs` | Rol yetkileri, zararına fiyat, kategori değiştirilemez, Türkçe arama, kritik stok olayı |
 | `SatisTestleri.cs` | Stok düşümü, yetersiz stok, maliyet altı satış yetkisi, silinen ürünün satış kaydı |
 | `RaporVeKimlikTestleri.cs` | Ciro/kâr hesabı, tarih aralığı, giriş mesajları, parola özeti |
-| `UctanUcaTestleri.cs` | Ekle → sat → raporla akışı; **SQLite ve bellek içi veritabanında** ayrı ayrı |
+| `SiparisTestleri.cs` | Sepet, demo ödeme (Luhn, red kartı), kayıt kuralları, sipariş, iptal, müşteri/personel yetkileri |
+| `UctanUcaTestleri.cs` | Ekle → sat → raporla ve üye ol → sipariş ver → hazırla → raporla akışları; **SQLite ve bellek içi veritabanında** ayrı ayrı |

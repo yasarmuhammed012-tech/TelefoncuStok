@@ -6,7 +6,7 @@ Telefon ve aksesuar dükkanı için stok ve satış takip uygulaması. Masaüst�
 
 **Canlı demo (web):** https://yasarmuhammed012-tech.github.io/TelefoncuStok/
 
-**Güncel sürüm:** `v0.1.0` ([değişiklikler](CHANGELOG.md))
+**Güncel sürüm:** `v0.2.0` ([değişiklikler](CHANGELOG.md))
 
 ## Teknoloji
 
@@ -21,9 +21,11 @@ Telefon ve aksesuar dükkanı için stok ve satış takip uygulaması. Masaüst�
 
 ## Özellikler
 
-- **Giriş ve roller:** Yönetici ürün ekler, düzenler, siler, stok girişi yapar ve raporları görür. Satıcı ürünleri görür ve satış yapar.
+- **Giriş ve roller:** Yönetici ürün ekler, düzenler, siler, stok girişi yapar ve raporları görür. Satıcı dükkanda satış yapar. Müşteri web mağazasından sipariş verir.
+- **Müşteri mağazası (web):** Herkes vitrini gezebilir; sepete ekleyip üye olarak ya da giriş yaparak sipariş verir, siparişlerini takip eder ve hazırlanmadan iptal edebilir. Ödeme **demodur**: kart formu denetlenir ama para çekilmez (test kartı `4242 4242 4242 4242`).
+- **Siparişler (dükkan):** Gelen siparişler web ve masaüstünde listelenir; Alındı → Hazırlanıyor → Kargoda → Teslim edildi diye ilerletilir. İptalde stok geri eklenir.
 - **Ürünler:** Telefon, kılıf, şarj aleti ve kulaklık. Her türün kendine özel alanları var (RAM, Watt, malzeme…). Arama Türkçe harflerde de büyük/küçük harf farkı gözetmez ("şarj" yazınca "Şarj" bulunur).
-- **Satış:** Satılan adet stoktan düşer. Stoktan fazlası satılamaz. İndirim yapılabilir, ancak alış fiyatının altına yalnızca yönetici inebilir.
+- **Satış (dükkan içi):** Satılan adet stoktan düşer. Stoktan fazlası satılamaz. İndirim yapılabilir, ancak alış fiyatının altına yalnızca yönetici inebilir.
 - **Kritik stok uyarısı:** Program açılınca, ürün kaydedilince ve satıştan sonra uyarı verilir. Kritik satırlar kırmızı görünür.
 - **Raporlar:** Ciro, kâr, stok değeri, günlük ciro grafiği (web), kategori dağılımı, en çok satanlar, kritik stok listesi.
 
@@ -55,8 +57,9 @@ VS Code görevleri (**Terminal → Run Task**): `derle`, `test`, `masaustu: cali
 | --- | --- | --- |
 | Yönetici | `yonetici@ornek.test` | `Demo1234` |
 | Satıcı | `satici@ornek.test` | `Demo1234` |
+| Müşteri | `musteri@ornek.test` | `Demo1234` |
 
-Giriş ekranındaki **Yönetici / Satıcı** bağlantıları bilgileri kendisi doldurur.
+Giriş ekranındaki demo hesap düğmeleri bilgileri kendisi doldurur. Müşteri hesabı yalnızca web mağazasında kullanılır; mağazadan yeni üye de olunabilir.
 
 Masaüstü veritabanı `%LOCALAPPDATA%\TelefoncuStok\stok.db` dosyasında tutulur. Silinirse program bir sonraki açılışta demo verilerle yeniden oluşturur. Web sürümünde veriler yalnızca tarayıcı sekmesinde tutulur; sayfa yenilenince demo verilere döner.
 
@@ -64,9 +67,9 @@ Masaüstü veritabanı `%LOCALAPPDATA%\TelefoncuStok\stok.db` dosyasında tutulu
 
 ```
 src/
-  TelefoncuStok.Domain     Varlıklar: Urun (abstract) → Telefon, Aksesuar (abstract) → Kilif, SarjAleti, Kulaklik; Satis, Kullanici
+  TelefoncuStok.Domain     Varlıklar: Urun (abstract) → Telefon, Aksesuar (abstract) → Kilif, SarjAleti, Kulaklik; Satis, Kullanici, Sepet, Siparis
   TelefoncuStok.Data       EF Core: StokDbContext, depolar (Depo<T>), migration'lar, demo veri
-  TelefoncuStok.Business   İş kuralları: KimlikServisi, UrunServisi, SatisServisi, RaporServisi, Servisler
+  TelefoncuStok.Business   İş kuralları: KimlikServisi, UrunServisi, SatisServisi, SiparisServisi, DemoOdeme, RaporServisi, Servisler
   TelefoncuStok.Desktop    Windows Forms arayüzü
   TelefoncuStok.Web        Blazor WebAssembly arayüzü
 tests/

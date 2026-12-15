@@ -71,7 +71,7 @@
 
     private Urun? Secili => _stoktakiler.FirstOrDefault(u => u.Id == _urunId);
 
-    protected override void OnInitialized() => Yenile();
+    protected override void Yukle() => Yenile();
 
     private void Yenile()
     {

@@ -1,0 +1,113 @@
+@inherits SayfaTabani
+
+<SayfaBasligi Baslik="Ödeme" Aciklama="Teslimat bilgilerini ve kart bilgilerini gir." />
+
+<div class="uyari dikkat demo-serit" role="note">
+    <b>Bu bir demodur, gerçek ödeme alınmaz.</b> Gerçek kart bilgisi girmeyin.
+    Test kartı: <code>@DemoOdeme.BasariliTestKarti</code> (onaylanır), <code>@DemoOdeme.ReddedilenTestKarti</code> (reddedilir).
+    <button type="button" class="kucuk-dugme" @onclick="TestKartiDoldur">Test kartını doldur</button>
+</div>
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (Sepet.BosMu)
+{
+    <div class="kart bos">Sepetin boş. <button class="baglanti" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Mağazaya dön</button></div>
+}
+else
+{
+    <div class="izgara sepet-izgara">
+        <div>
+            <div class="kart">
+                <h3>Teslimat</h3>
+                <label>Adres <textarea rows="3" @bind="_adres" placeholder="Mahalle, sokak, no, ilçe, il"></textarea></label>
+                <label>Telefon <input type="tel" @bind="_telefon" placeholder="05xx xxx xx xx" /></label>
+            </div>
+            <div class="kart">
+                <h3>Kart bilgileri <span class="durum-rozet gri">demo</span></h3>
+                <label>Kart üzerindeki ad <input @bind="_kartSahibi" autocomplete="off" /></label>
+                <label>Kart numarası <input inputmode="numeric" @bind="_kartNo" autocomplete="off" placeholder="0000 0000 0000 0000" /></label>
+                <div class="izgara-3">
+                    <label>
+                        Ay
+                        <select @bind="_ay">
+                            @for (var a = 1; a <= 12; a++)
+                            {
+                                <option value="@a">@a.ToString("00")</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        Yıl
+                        <select @bind="_yil">
+                            @for (var y = _buYil; y <= _buYil + 10; y++)
+                            {
+                                <option value="@y">@y</option>
+                            }
+                        </select>
+                    </label>
+                    <label>CVC <input inputmode="numeric" maxlength="4" @bind="_cvc" autocomplete="off" /></label>
+                </div>
+            </div>
+        </div>
+        <div class="kart ozet-kutu">
+            <h3>Sipariş özeti</h3>
+            @foreach (var k in Sepet.Kalemler)
+            {
+                <div class="ozet-ust"><span>@k.Adet × @k.UrunAdi</span><b>@Arayuz.Para(k.Toplam)</b></div>
+            }
+            <div class="ozet-ust"><span>Kargo</span><b class="yesil">Ücretsiz</b></div>
+            <div class="toplam">@Arayuz.Para(Sepet.Toplam)</div>
+            <button class="birincil genis" disabled="@_bekliyor" @onclick="SiparisVer">@(_bekliyor ? "Ödeme onaylanıyor…" : "Siparişi onayla")</button>
+            <button class="ikincil genis ust-bosluk" @onclick="() => Kabuk.Git(App.Sayfa.Sepet)">Sepete dön</button>
+        </div>
+    </div>
+}
+
+@code {
+    private string _adres = "";
+    private string _telefon = "";
+    private string _kartSahibi = "";
+    private string _kartNo = "";
+    private int _ay = 1;
+    private int _yil;
+    private int _buYil;
+    private string _cvc = "";
+    private bool _bekliyor;
+
+    protected override void Yukle()
+    {
+        _buYil = S.Saat.GetLocalNow().Year;
+        _yil = _buYil + 2;
+        _kartSahibi = S.Oturum.AdSoyad;
+        if (S.Oturum.Rol != Rol.Musteri)
+            Hata = "Sipariş vermek için müşteri hesabıyla giriş yapmalısınız.";
+    }
+
+    private void TestKartiDoldur()
+    {
+        _kartNo = DemoOdeme.BasariliTestKarti;
+        _cvc = "123";
+    }
+
+    // [KH-11d] Siparis ver -> SiparisServisi.SiparisVer
+    private async Task SiparisVer()
+    {
+        _bekliyor = true;
+        StateHasChanged();
+        await Task.Delay(600); // gercek bir odeme bekleniyormus gibi kisa bir an
+
+        Siparis? siparis = null;
+        var tamam = Dene(() => siparis = S.Siparis.SiparisVer(Sepet,
+            new TeslimatBilgisi(_adres, _telefon),
+            new KartBilgisi(_kartSahibi, _kartNo, _ay, _yil, _cvc)));
+        _bekliyor = false;
+        _kartNo = "";
+        _cvc = "";
+        if (!tamam)
+            return;
+
+        Kabuk.Bildirim = $"Siparişin alındı (#{siparis!.Id}, {Arayuz.Para(siparis.Toplam)}). Durumunu bu sayfadan takip edebilirsin.";
+        Kabuk.Git(App.Sayfa.Siparislerim);
+    }
+}

@@ -1,0 +1,77 @@
+@inherits SayfaTabani
+
+<SayfaBasligi Baslik="Sepetim" Aciklama="Siparişi vermeden önce ürünleri ve adetleri kontrol et." />
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (Sepet.BosMu)
+{
+    <div class="kart bos">
+        Sepetin boş.
+        <div class="eylemler ortala ust-bosluk"><button class="birincil" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Alışverişe başla</button></div>
+    </div>
+}
+else
+{
+    <div class="izgara sepet-izgara">
+        <div class="kart tablo-kart">
+            <table>
+                <thead><tr><th>Ürün</th><th class="sayi">Birim fiyat</th><th class="orta">Adet</th><th class="sayi">Tutar</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var k in Sepet.Kalemler.ToList())
+                    {
+                        <tr>
+                            <td>@k.UrunAdi</td>
+                            <td class="sayi">@Arayuz.Para(k.BirimFiyat)</td>
+                            <td class="orta adet-kutu">
+                                <button class="kucuk-dugme" @onclick="() => AdetDegistir(k.UrunId, k.Adet - 1)">−</button>
+                                <b>@k.Adet</b>
+                                <button class="kucuk-dugme" @onclick="() => AdetDegistir(k.UrunId, k.Adet + 1)">+</button>
+                            </td>
+                            <td class="sayi">@Arayuz.Para(k.Toplam)</td>
+                            <td class="satir-eylem"><button class="kucuk-dugme" @onclick="() => Sepet.Cikar(k.UrunId)">Çıkar</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="kart ozet-kutu">
+            <h3>Sipariş özeti</h3>
+            <div class="ozet-ust"><span>Ürünler (@Sepet.UrunSayisi adet)</span><b>@Arayuz.Para(Sepet.Toplam)</b></div>
+            <div class="ozet-ust"><span>Kargo</span><b class="yesil">Ücretsiz</b></div>
+            <div class="toplam">@Arayuz.Para(Sepet.Toplam)</div>
+            <button class="birincil genis" @onclick="OdemeyeGec">Ödemeye geç</button>
+            <button class="ikincil genis ust-bosluk" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Alışverişe devam et</button>
+        </div>
+    </div>
+}
+
+@code {
+    // Adet artarken guncel stok asilmasin diye vitrinden stok okunur.
+    private void AdetDegistir(int urunId, int adet)
+    {
+        var stok = S.Urunler.Katalog().FirstOrDefault(u => u.Id == urunId)?.Stok ?? 0;
+        if (adet > stok)
+        {
+            Hata = $"Bu üründen stokta yalnızca {stok} adet var.";
+            return;
+        }
+        Dene(() => Sepet.AdetDegistir(urunId, adet));
+        Kabuk.Yenile();
+    }
+
+    private void OdemeyeGec()
+    {
+        if (!S.Oturum.Acik)
+        {
+            // Giris ya da kayittan sonra dogrudan odemeye donulur; sepet korunur.
+            Kabuk.GirisSonrasi = App.Sayfa.Odeme;
+            Kabuk.Bildirim = "Sipariş vermek için giriş yap ya da üye ol. Sepetin korunuyor.";
+            Kabuk.Git(App.Sayfa.Giris);
+        }
+        else if (S.Oturum.Rol != Rol.Musteri)
+            Hata = "Dükkan çalışanı hesabıyla sipariş verilemez. Müşteri hesabıyla giriş yapın.";
+        else
+            Kabuk.Git(App.Sayfa.Odeme);
+    }
+}

@@ -260,10 +260,76 @@ td.satir-eylem { white-space: nowrap; text-align: right; }
 .sekmeler button { background: #fff; border-color: var(--kenar); color: var(--soluk); }
 .sekmeler button.secili { background: var(--birincil); border-color: var(--birincil); color: #fff; font-weight: 600; }
 
+/* Musteri magazasi */
+.magaza-kabuk { min-height: 100vh; display: flex; flex-direction: column; }
+.magaza-ust {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 10px 28px; background: var(--koyu); color: #fff;
+}
+.magaza-ust nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.magaza-ust nav > button:not(.birincil):not(.ikincil) { background: transparent; color: #e0e7ff; }
+.magaza-ust nav > button.secili { background: var(--koyu-acik); color: #fff; font-weight: 600; }
+.magaza-ust nav > button:not(.birincil):not(.ikincil):hover { background: var(--koyu-acik); }
+.magaza-marka { display: flex; align-items: center; gap: 10px; background: transparent; color: #fff; font-weight: 700; font-size: 17px; padding: 6px 0; }
+.magaza-kullanici { font-size: 14px; color: #c7d2fe; margin: 0 6px; }
+.magaza-icerik { flex: 1; padding: 28px; max-width: 1180px; width: 100%; margin: 0 auto; }
+.magaza-kabuk .demo-notu { color: var(--soluk); padding: 0 16px 22px; }
+.kart.dar { max-width: 460px; margin: 10px auto; padding: 30px 32px; }
+.kart.dar h2 { font-size: 22px; }
+.kart.dar form { margin-top: 18px; }
+.vitrin-baslik { margin-bottom: 18px; }
+.vitrin-baslik h1 { font-size: 28px; }
+.vitrin-baslik p { color: var(--soluk); margin-top: 6px; }
+.kategori-secici { display: flex; flex-wrap: wrap; gap: 6px; }
+.kategori-secici button { background: #fff; border-color: var(--kenar); color: var(--soluk); padding: 8px 14px; }
+.kategori-secici button.secili { background: var(--birincil); border-color: var(--birincil); color: #fff; font-weight: 600; }
+.urun-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.urun-kart { background: #fff; border: 1px solid var(--kenar); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; transition: box-shadow .15s; }
+.urun-kart:hover { box-shadow: 0 6px 20px rgba(30, 27, 75, .08); }
+.urun-kart.tukendi { opacity: .6; }
+.urun-gorsel { height: 96px; border-radius: 10px; background: linear-gradient(135deg, var(--birincil-soluk), #f5f3ff); display: grid; place-items: center; font-size: 42px; margin-bottom: 6px; }
+.kategori-etiket { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--birincil); background: var(--birincil-soluk); padding: 2px 8px; border-radius: 99px; }
+.urun-kart h3 { font-size: 16px; }
+.urun-detay { color: var(--soluk); font-size: 13px; flex: 1; }
+.urun-alt { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+.fiyat { font-size: 19px; }
+.stok-durumu { font-size: 12px; font-weight: 600; }
+.yesil { color: var(--basari); }
+.turuncu { color: var(--uyari); }
+.sepet-izgara { grid-template-columns: 3fr 1.3fr; }
+.ozet-kutu { position: sticky; top: 80px; }
+.adet-kutu { white-space: nowrap; }
+.adet-kutu b { display: inline-block; min-width: 26px; text-align: center; }
+th.orta, td.orta { text-align: center; }
+.ortala { text-align: center; justify-content: center; }
+.ust-bosluk { margin-top: 10px; }
+button.baglanti { background: none; border: none; padding: 0; color: var(--birincil); font-weight: 600; }
+button.baglanti:hover { text-decoration: underline; }
+.demo-serit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rozet.mavi { background: var(--birincil); }
+.kucuk-dugme.birincil-kucuk { background: var(--birincil); border-color: var(--birincil); color: #fff; }
+.durum-rozet { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+.durum-rozet.mavi { background: var(--birincil-soluk); color: var(--birincil-koyu); }
+.durum-rozet.sari { background: #fef3c7; color: #92400e; }
+.durum-rozet.mor { background: #f3e8ff; color: #6b21a8; }
+.durum-rozet.yesil { background: #dcfce7; color: var(--basari); }
+.durum-rozet.gri { background: #f3f4f6; color: var(--soluk); }
+.siparis-kart { margin-bottom: 14px; }
+.siparis-ust { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.siparis-ust b { margin-right: 8px; }
+.siparis-kalemleri { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--kenar); }
+.siparis-kalemleri li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--kenar); font-size: 14px; }
+.siparis-alt { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 8px; }
+.kucuk-toplam { font-size: 20px; margin: 0; }
+
 @media (max-width: 800px) {
     .giris-kutu, .kabuk, .izgara, .ikili { grid-template-columns: 1fr; }
     .marka-panel { display: none; }
     .kenar { position: static; height: auto; }
     .icerik { padding: 20px; }
     .izgara-3, .ozet-kartlari { grid-template-columns: 1fr 1fr; }
+    .sepet-izgara { grid-template-columns: 1fr; }
+    .magaza-ust { padding: 10px 14px; }
+    .magaza-icerik { padding: 18px 14px; }
 }

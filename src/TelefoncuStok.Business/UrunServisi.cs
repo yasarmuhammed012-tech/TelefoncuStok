@@ -4,6 +4,12 @@ using TelefoncuStok.Domain;
 
 namespace TelefoncuStok.Business;
 
+// Magaza vitrininde gosterilen urun bilgisi (alis fiyati yok).
+public sealed record KatalogUrunu(int Id, string Kategori, string Marka, string Ad, string Detay, decimal Fiyat, int Stok)
+{
+    public bool StoktaVar => Stok > 0;
+}
+
 public sealed class KritikStokEventArgs(Urun urun) : EventArgs
 {
     public Urun Urun { get; } = urun;
@@ -24,9 +30,21 @@ public sealed class UrunServisi(UrunDeposu depo, OturumYoneticisi oturum)
     // ("şarj" yazinca "Şarj" bulunur). Urun sayisi az oldugu icin filtre bellekte yapilir.
     public List<Urun> Listele(string? arama = null, string? kategori = null)
     {
-        oturum.GirisGerekli();
+        oturum.PersonelGerekli();
+        return Filtrele(depo.Listele(), arama, kategori);
+    }
+
+    // [KH-11c] Herkese acik magaza vitrini: giris gerekmez. Alis fiyati gibi dukkan ici bilgiler
+    // disari verilmez; yalnizca vitrinde gereken alanlar (KatalogUrunu) doner.
+    public List<KatalogUrunu> Katalog(string? arama = null, string? kategori = null) =>
+        Filtrele(depo.Listele(), arama, kategori)
+            .Select(u => new KatalogUrunu(u.Id, u.Kategori, u.Marka, u.Ad, u.DetayBilgisi(), u.SatisFiyati, u.StokAdedi))
+            .ToList();
+
+    private static List<Urun> Filtrele(List<Urun> urunler, string? arama, string? kategori)
+    {
         var metin = arama?.Trim() ?? "";
-        return depo.Listele()
+        return urunler
             .Where(u => kategori is null || u.Kategori == kategori)
             .Where(u => metin.Length == 0
                 || Icerir(u.Ad, metin) || Icerir(u.Marka, metin)
@@ -39,7 +57,7 @@ public sealed class UrunServisi(UrunDeposu depo, OturumYoneticisi oturum)
 
     public Urun Getir(int id)
     {
-        oturum.GirisGerekli();
+        oturum.PersonelGerekli();
         return depo.Getir(id) ?? throw new IsKuraliHatasi("Ürün bulunamadı (silinmiş olabilir).");
     }
 
@@ -82,7 +100,7 @@ public sealed class UrunServisi(UrunDeposu depo, OturumYoneticisi oturum)
     // [KH-08c] Kritik seviyedeki urunler, en az stoktan baslayarak.
     public List<Urun> KritikStoktakiler()
     {
-        oturum.GirisGerekli();
+        oturum.PersonelGerekli();
         return depo.Listele().Where(u => u.KritikMi).OrderBy(u => u.StokAdedi).ThenBy(u => u.Ad).ToList();
     }
 

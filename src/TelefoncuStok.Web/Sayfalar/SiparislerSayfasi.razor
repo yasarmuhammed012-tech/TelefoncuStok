@@ -1,0 +1,71 @@
+@inherits SayfaTabani
+
+@* [KH-11g] Dukkan: gelen siparisler *@
+<SayfaBasligi Baslik="Siparişler" Aciklama="Mağazadan gelen müşteri siparişleri. Siparişi aşama aşama ilerletin ya da iptal edin; iptalde stok geri eklenir." />
+
+<div class="sekmeler">
+    <button class="@(_filtre is null ? "secili" : null)" @onclick="() => _filtre = null">Tümü (@_siparisler.Count)</button>
+    @foreach (var d in Enum.GetValues<SiparisDurumu>())
+    {
+        <button class="@(_filtre == d ? "secili" : null)" @onclick="() => _filtre = d">@Siparis.DurumAdi(d) (@_siparisler.Count(s => s.Durum == d))</button>
+    }
+</div>
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (!Gorunenler.Any())
+{
+    <div class="kart bos">Bu durumda sipariş yok. Müşteriler mağazadan sipariş verdikçe burada görünür.</div>
+}
+@foreach (var s in Gorunenler)
+{
+    <SiparisKarti Siparis="s" MusteriGoster="true">
+        @if (s.IlerletilebilirMi)
+        {
+            <button class="kucuk-dugme birincil-kucuk" @onclick="() => Ilerlet(s.Id)">→ @Siparis.DurumAdi(s.Durum + 1)</button>
+        }
+        @if (s.IptalEdilebilirMi)
+        {
+            @if (_iptalEdilecek == s.Id)
+            {
+                <span class="durum red">İptal edilsin mi?</span>
+                <button class="kucuk-dugme tehlike" @onclick="() => IptalEt(s.Id)">Evet</button>
+                <button class="kucuk-dugme" @onclick="() => _iptalEdilecek = null">Hayır</button>
+            }
+            else
+            {
+                <button class="kucuk-dugme" @onclick="() => _iptalEdilecek = s.Id">İptal et</button>
+            }
+        }
+    </SiparisKarti>
+}
+
+@code {
+    private List<Siparis> _siparisler = [];
+    private SiparisDurumu? _filtre;
+    private int? _iptalEdilecek;
+
+    private IEnumerable<Siparis> Gorunenler => _siparisler.Where(s => _filtre is null || s.Durum == _filtre);
+
+    protected override void Yukle() => Dene(() => _siparisler = S.Siparis.TumSiparisler());
+
+    private void Ilerlet(int id)
+    {
+        if (!Dene(() => S.Siparis.Ilerlet(id)))
+            return;
+        Yukle();
+        Bilgi = $"Sipariş #{id} güncellendi.";
+        Kabuk.Yenile();
+    }
+
+    // [KH-11h]
+    private void IptalEt(int id)
+    {
+        _iptalEdilecek = null;
+        if (!Dene(() => S.Siparis.IptalEt(id)))
+            return;
+        Yukle();
+        Bilgi = $"Sipariş #{id} iptal edildi; ürünler stoğa geri eklendi.";
+        Kabuk.Yenile();
+    }
+}

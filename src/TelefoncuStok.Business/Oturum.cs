@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using System.Security.Cryptography;
 using TelefoncuStok.Data;
 using TelefoncuStok.Domain;
@@ -30,6 +31,21 @@ public sealed class OturumYoneticisi
     {
         if (!Acik)
             throw new YetkisizErisimHatasi("Bu işlem için giriş yapmalısınız.");
+    }
+
+    // Dukkan calisani (yonetici ya da satici).
+    public void PersonelGerekli()
+    {
+        GirisGerekli();
+        if (Rol == Rol.Musteri)
+            throw new YetkisizErisimHatasi("Bu ekran yalnızca dükkan çalışanları içindir.");
+    }
+
+    public void MusteriGerekli()
+    {
+        GirisGerekli();
+        if (Rol != Rol.Musteri)
+            throw new YetkisizErisimHatasi("Sipariş vermek için müşteri hesabıyla giriş yapmalısınız.");
     }
 
     public void YoneticiGerekli()
@@ -88,4 +104,35 @@ public sealed class KimlikServisi(KullaniciDeposu kullanicilar, OturumYoneticisi
     }
 
     public void CikisYap() => oturum.Kapat();
+
+    // [KH-11b] Musteri kaydi: yalnizca musteri rolunde hesap acilir; personel hesabi kayitla olusmaz.
+    public void KayitOl(string adSoyad, string eposta, string parola, string parolaTekrar, DateTime simdiUtc)
+    {
+        adSoyad = (adSoyad ?? "").Trim();
+        eposta = (eposta ?? "").Trim().ToLowerInvariant();
+
+        if (adSoyad.Length < 3)
+            throw new IsKuraliHatasi("Ad soyad en az 3 karakter olmalı.");
+        if (!EpostaGecerliMi(eposta))
+            throw new IsKuraliHatasi("Geçerli bir e-posta adresi girin.");
+        if (parola is null || parola.Length < 8 || !parola.Any(char.IsLetter) || !parola.Any(char.IsDigit))
+            throw new IsKuraliHatasi("Parola en az 8 karakter olmalı ve harf ile rakam içermeli.");
+        if (parola != parolaTekrar)
+            throw new IsKuraliHatasi("Parolalar eşleşmiyor.");
+        if (kullanicilar.EpostaVarMi(eposta))
+            throw new IsKuraliHatasi("Bu e-posta adresiyle zaten bir hesap var.");
+
+        var yeni = kullanicilar.Ekle(new Kullanici
+        {
+            AdSoyad = adSoyad,
+            Eposta = eposta,
+            ParolaHash = ParolaHasleyici.Hashle(parola),
+            Rol = Rol.Musteri,
+            OlusturmaTarihi = simdiUtc,
+        });
+        oturum.Ac(yeni.Id, yeni.AdSoyad, yeni.Rol);
+    }
+
+    private static bool EpostaGecerliMi(string eposta) =>
+        eposta.Length <= 120 && MailAddress.TryCreate(eposta, out var adres) && adres.Address == eposta && eposta.Contains('.');
 }

@@ -141,7 +141,7 @@
 
     private bool Yonetici => S.Oturum.Rol == Rol.Yonetici;
 
-    protected override void OnInitialized() => Listele();
+    protected override void Yukle() => Listele();
 
     // [KH-02a / KH-03a]
     private void Listele() =>

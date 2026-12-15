@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.EntityFrameworkCore;
 using TelefoncuStok.Business;
 using TelefoncuStok.Data;
+using TelefoncuStok.Domain;
 using TelefoncuStok.Web;
 
 // [KH-01] Tarayici surumu: veriler tarayicinin belleginde tutulur, sayfa yenilenince demo verilere doner.
@@ -18,5 +19,6 @@ var saat = TimeProvider.System;
 Demo.Tohumla(db, saat);
 
 builder.Services.AddSingleton(new Servisler(db, saat));
+builder.Services.AddSingleton(new Sepet()); // [KH-11a] musterinin sepeti (bu sekmede)
 
 await builder.Build().RunAsync();

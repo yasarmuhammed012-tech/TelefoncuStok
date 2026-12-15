@@ -1,0 +1,37 @@
+@* Bir siparisin ozeti: musteri ve dukkan ekranlarinda ortak kullanilir. *@
+<article class="kart siparis-kart">
+    <header class="siparis-ust">
+        <div>
+            <b>Sipariş #@Siparis.Id</b>
+            <span class="soluk">@Arayuz.Tarih(Siparis.Tarih)</span>
+            @if (MusteriGoster)
+            {
+                <span class="soluk">· @Siparis.MusteriAdi</span>
+            }
+        </div>
+        <span class="@Arayuz.DurumSinifi(Siparis.Durum)">@Domain.Siparis.DurumAdi(Siparis.Durum)</span>
+    </header>
+    <ul class="siparis-kalemleri">
+        @foreach (var k in Siparis.Kalemler)
+        {
+            <li><span>@k.Adet × @k.UrunAdi</span><b>@Arayuz.Para(k.Toplam)</b></li>
+        }
+    </ul>
+    <div class="siparis-alt">
+        <div class="soluk kucuk">
+            <div>Teslimat: @Siparis.TeslimatAdresi</div>
+            <div>Telefon: @Siparis.Telefon · Ödeme: @Siparis.OdemeBilgisi</div>
+        </div>
+        <div class="toplam kucuk-toplam">@Arayuz.Para(Siparis.Toplam)</div>
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="eylemler">@ChildContent</div>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public Domain.Siparis Siparis { get; set; } = default!;
+    [Parameter] public bool MusteriGoster { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

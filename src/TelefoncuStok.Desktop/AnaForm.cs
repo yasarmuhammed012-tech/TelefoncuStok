@@ -50,6 +50,8 @@ public sealed class AnaForm : Form
         SayfaEkle("Ürünler", urunler, urunler.Yenile);
         var satis = new SatisSekmesi(servisler);
         SayfaEkle("Satış", satis, satis.Yenile);
+        var siparisler = new SiparislerSekmesi(servisler.Siparis);
+        SayfaEkle("Siparişler", siparisler, siparisler.Yenile);
 
         // Menude gizlemek yalnizca kolayliktir; asil yetki kontrolu RaporServisi icindedir.
         if (oturum.Rol == Rol.Yonetici)

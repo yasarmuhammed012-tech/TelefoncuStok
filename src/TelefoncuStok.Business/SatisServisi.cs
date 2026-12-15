@@ -18,7 +18,7 @@ public sealed class SatisServisi(
     //  4) Stok kritik seviyeye indiyse uyari olayi tetiklenir                  -> [KH-08b]
     public Satis SatisYap(int urunId, int adet, decimal? ozelFiyat = null)
     {
-        oturum.GirisGerekli();
+        oturum.PersonelGerekli();
         var urun = urunler.Bul(urunId) ?? throw new IsKuraliHatasi("Ürün bulunamadı (silinmiş olabilir).");
 
         var fiyat = ozelFiyat ?? urun.SatisFiyati;
@@ -50,7 +50,7 @@ public sealed class SatisServisi(
 
     public List<Satis> SonSatislar(int adet = 15)
     {
-        oturum.GirisGerekli();
+        oturum.PersonelGerekli();
         return satislar.Sonlar(adet);
     }
 }

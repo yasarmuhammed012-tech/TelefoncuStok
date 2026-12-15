@@ -53,7 +53,8 @@ public sealed class TestOrtami : IDisposable
             var hash = ParolaHasleyici.Hashle(Demo.Parola);
             Db.Kullanicilar.AddRange(
                 new Kullanici { AdSoyad = "Örnek Yönetici", Eposta = Demo.Yonetici, ParolaHash = hash, Rol = Rol.Yonetici },
-                new Kullanici { AdSoyad = "Örnek Satıcı", Eposta = Demo.Satici, ParolaHash = hash, Rol = Rol.Satici });
+                new Kullanici { AdSoyad = "Örnek Satıcı", Eposta = Demo.Satici, ParolaHash = hash, Rol = Rol.Satici },
+                new Kullanici { AdSoyad = "Örnek Müşteri", Eposta = Demo.Musteri, ParolaHash = hash, Rol = Rol.Musteri });
             Db.SaveChanges();
         }
         S = new Servisler(Db, Saat);
@@ -62,6 +63,12 @@ public sealed class TestOrtami : IDisposable
     public void YoneticiGirisi() => S.Kimlik.GirisYap(Demo.Yonetici, Demo.Parola);
 
     public void SaticiGirisi() => S.Kimlik.GirisYap(Demo.Satici, Demo.Parola);
+
+    public void MusteriGirisi() => S.Kimlik.GirisYap(Demo.Musteri, Demo.Parola);
+
+    public static TeslimatBilgisi Teslimat => new("Atatürk Mah. Deneme Sok. No:1 Kadıköy İstanbul", "0555 123 45 67");
+
+    public static KartBilgisi TestKarti => new("Örnek Müşteri", DemoOdeme.BasariliTestKarti, 12, 2030, "123");
 
     // Testlerde kullanilan, bilinen degerli bir telefon.
     public Telefon TelefonEkle(int stok = 5, int kritik = 2, decimal alis = 1000, decimal satis = 1500)

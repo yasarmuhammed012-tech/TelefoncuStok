@@ -19,7 +19,7 @@ internal static class Program
         // Cikis yapilinca giris ekranina donulur.
         while (true)
         {
-            using var giris = new GirisForm(servisler.Kimlik);
+            using var giris = new GirisForm(servisler.Kimlik, servisler.Oturum);
             if (giris.ShowDialog() != DialogResult.OK)
                 return;
 

@@ -1,0 +1,45 @@
+@inherits SayfaTabani
+
+@* [KH-11b] Musteri kaydi *@
+<h2>Üye ol</h2>
+<p class="soluk">Sipariş vermek ve siparişlerini takip etmek için bir hesap oluştur.</p>
+
+<Uyari Bilgi="@Bilgi" />
+
+<form @onsubmit="KayitOl">
+    <label>Ad soyad <input @bind="_ad" autocomplete="name" /></label>
+    <label>E-posta <input type="email" @bind="_eposta" autocomplete="email" /></label>
+    <label>Parola <input type="password" @bind="_parola" autocomplete="new-password" /></label>
+    <label>Parola (tekrar) <input type="password" @bind="_tekrar" autocomplete="new-password" /></label>
+    <p class="soluk kucuk">En az 8 karakter; harf ve rakam içermeli.</p>
+
+    <Uyari Hata="@Hata" />
+
+    <button type="submit" class="birincil genis" disabled="@_bekliyor">@(_bekliyor ? "Hesap oluşturuluyor…" : "Üye ol")</button>
+</form>
+
+<p class="soluk ortala">Zaten hesabın var mı? <button type="button" class="baglanti" @onclick="() => Kabuk.Git(App.Sayfa.Giris)">Giriş yap</button></p>
+
+@code {
+    private string _ad = "";
+    private string _eposta = "";
+    private string _parola = "";
+    private string _tekrar = "";
+    private bool _bekliyor;
+
+    private async Task KayitOl()
+    {
+        _bekliyor = true;
+        StateHasChanged();
+        await Task.Delay(20);
+
+        var tamam = Dene(() => S.KayitOl(_ad, _eposta, _parola, _tekrar));
+        _bekliyor = false;
+        _parola = _tekrar = "";
+        if (tamam)
+        {
+            Kabuk.Bildirim = $"Hoş geldin {S.Oturum.AdSoyad}! Hesabın oluşturuldu.";
+            Kabuk.GirisYapildi();
+        }
+    }
+}

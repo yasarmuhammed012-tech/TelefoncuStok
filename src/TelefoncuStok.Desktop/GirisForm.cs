@@ -5,7 +5,7 @@ namespace TelefoncuStok.Desktop;
 // [KH-01d] Giris ekrani.
 public sealed class GirisForm : Form
 {
-    public GirisForm(KimlikServisi kimlik)
+    public GirisForm(KimlikServisi kimlik, OturumYoneticisi oturum)
     {
         Text = "Telefoncu Stok - Giriş";
         Font = Tema.Govde;
@@ -53,7 +53,19 @@ public sealed class GirisForm : Form
 
         giris.Click += (_, _) =>
         {
-            if (Arayuz.Dene(() => kimlik.GirisYap(eposta.Text, parola.Text)))
+            if (!Arayuz.Dene(() => kimlik.GirisYap(eposta.Text, parola.Text)))
+            {
+                parola.Clear();
+                return;
+            }
+            // Masaustu uygulamasi dukkan calisanlari icindir; musteriler web magazasini kullanir.
+            if (oturum.Rol == Domain.Rol.Musteri)
+            {
+                kimlik.CikisYap();
+                MessageBox.Show(this, "Bu uygulama dükkan çalışanları içindir. Müşteri hesabıyla web mağazasından sipariş verebilirsiniz.",
+                    "Müşteri hesabı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
                 DialogResult = DialogResult.OK;
             parola.Clear();
         };

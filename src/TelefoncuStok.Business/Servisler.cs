@@ -13,18 +13,26 @@ public sealed class Servisler
     public UrunServisi Urunler { get; }
     public SatisServisi Satis { get; }
     public RaporServisi Rapor { get; }
+    public SiparisServisi Siparis { get; }
+    public TimeProvider Saat { get; }
 
     public Servisler(StokDbContext db, TimeProvider saat)
     {
         var urunDeposu = new UrunDeposu(db);
         var satisDeposu = new SatisDeposu(db);
+        Saat = saat;
 
         Oturum = new OturumYoneticisi();
         Kimlik = new KimlikServisi(new KullaniciDeposu(db), Oturum);
         Urunler = new UrunServisi(urunDeposu, Oturum);
         Satis = new SatisServisi(urunDeposu, satisDeposu, Urunler, Oturum, saat);
         Rapor = new RaporServisi(urunDeposu, satisDeposu, Oturum, saat);
+        Siparis = new SiparisServisi(new SiparisDeposu(db), urunDeposu, satisDeposu, Urunler, Oturum, saat);
     }
+
+    // [KH-11b] Kayit ol (saat buradan verilir; arayuzler zamanla ugrasmaz).
+    public void KayitOl(string adSoyad, string eposta, string parola, string parolaTekrar) =>
+        Kimlik.KayitOl(adSoyad, eposta, parola, parolaTekrar, Saat.GetUtcNow().UtcDateTime);
 }
 
 public static class Demo
@@ -33,12 +41,10 @@ public static class Demo
     public const string Parola = "Demo1234";
     public const string Yonetici = VeriTohumlayici.YoneticiEposta;
     public const string Satici = VeriTohumlayici.SaticiEposta;
+    public const string Musteri = VeriTohumlayici.MusteriEposta;
 
-    public static void Tohumla(StokDbContext db, TimeProvider saat)
-    {
-        var hash = ParolaHasleyici.Hashle(Parola);
-        VeriTohumlayici.Tohumla(db, hash, hash, saat.GetUtcNow().UtcDateTime);
-    }
+    public static void Tohumla(StokDbContext db, TimeProvider saat) =>
+        VeriTohumlayici.Tohumla(db, ParolaHasleyici.Hashle(Parola), saat.GetUtcNow().UtcDateTime);
 }
 
 // [KH-01a] Masaustu surumunun veritabani: %LOCALAPPDATA%\TelefoncuStok\stok.db

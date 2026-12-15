@@ -100,7 +100,9 @@ classDiagram
 | Olay (event) | `UrunServisi.KritikStokOlustu` | Servis formu tanımaz, yalnızca haber verir. Masaüstü ana formu bu olaya abone olur |
 | Bağımlılık enjeksiyonu | `Business/Servisler.cs` | Servisler depoları constructor üzerinden alır |
 | İstisna (exception) | `IsKuraliHatasi`, `YetkisizErisimHatasi` | Arayüzler yalnızca bu iki hatayı kullanıcıya mesaj olarak gösterir |
-| Record | `RaporOzeti`, `SatisGrubu` | Değişmeyen rapor sonuçları |
+| Record | `RaporOzeti`, `SatisGrubu`, `KatalogUrunu`, `KartBilgisi` | Değişmeyen veri taşıyıcıları; `with` ile kopyası alınabilir |
+| Salt okunur koleksiyon | `Sepet.Kalemler` (`IReadOnlyList`) | Sepet dışarıdan değiştirilemez; yalnızca `Ekle`, `AdetDegistir`, `Cikar` kuralları işletir |
+| Durum makinesi | `Siparis.Ilerlet()`, `Siparis.IptalEt()` | Geçerli olmayan durum geçişini sipariş sınıfı kendisi engeller |
 
 ## Veritabanı
 

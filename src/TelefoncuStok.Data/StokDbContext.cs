@@ -10,6 +10,7 @@ public class StokDbContext(DbContextOptions<StokDbContext> options) : DbContext(
     public DbSet<Urun> Urunler => Set<Urun>();
     public DbSet<Satis> Satislar => Set<Satis>();
     public DbSet<Kullanici> Kullanicilar => Set<Kullanici>();
+    public DbSet<Siparis> Siparisler => Set<Siparis>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -41,7 +42,21 @@ public class StokDbContext(DbContextOptions<StokDbContext> options) : DbContext(
         {
             e.HasOne<Urun>().WithMany().HasForeignKey(s => s.UrunId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(s => s.Tarih);
+            e.HasOne(s => s.Siparis).WithMany().HasForeignKey(s => s.SiparisId).OnDelete(DeleteBehavior.SetNull);
             e.Property(s => s.UrunAdi).HasMaxLength(200);
         });
+
+        // [KH-11d] Siparis ve kalemleri: siparis silinirse kalemleri de silinir.
+        model.Entity<Siparis>(e =>
+        {
+            e.HasMany(s => s.Kalemler).WithOne().HasForeignKey(k => k.SiparisId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(s => s.MusteriId);
+            e.HasIndex(s => s.Tarih);
+            e.Property(s => s.MusteriAdi).HasMaxLength(100);
+            e.Property(s => s.TeslimatAdresi).HasMaxLength(300).IsRequired();
+            e.Property(s => s.Telefon).HasMaxLength(20).IsRequired();
+            e.Property(s => s.OdemeBilgisi).HasMaxLength(60);
+        });
+        model.Entity<SiparisKalemi>().Property(k => k.UrunAdi).HasMaxLength(200);
     }
 }

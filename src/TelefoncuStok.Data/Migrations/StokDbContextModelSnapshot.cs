@@ -77,6 +77,9 @@ namespace TelefoncuStok.Data.Migrations
                     b.Property<int>("SaticiId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("SiparisId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("Tarih")
                         .HasColumnType("TEXT");
 
@@ -90,11 +93,87 @@ namespace TelefoncuStok.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SiparisId");
+
                     b.HasIndex("Tarih");
 
                     b.HasIndex("UrunId");
 
                     b.ToTable("Satislar");
+                });
+
+            modelBuilder.Entity("TelefoncuStok.Domain.Siparis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MusteriAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MusteriId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OdemeBilgisi")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Telefon")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TeslimatAdresi")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MusteriId");
+
+                    b.HasIndex("Tarih");
+
+                    b.ToTable("Siparisler");
+                });
+
+            modelBuilder.Entity("TelefoncuStok.Domain.SiparisKalemi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Adet")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("BirimFiyat")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SiparisId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UrunAdi")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("UrunId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SiparisId");
+
+                    b.ToTable("SiparisKalemi");
                 });
 
             modelBuilder.Entity("TelefoncuStok.Domain.Urun", b =>
@@ -203,10 +282,31 @@ namespace TelefoncuStok.Data.Migrations
 
             modelBuilder.Entity("TelefoncuStok.Domain.Satis", b =>
                 {
+                    b.HasOne("TelefoncuStok.Domain.Siparis", "Siparis")
+                        .WithMany()
+                        .HasForeignKey("SiparisId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("TelefoncuStok.Domain.Urun", null)
                         .WithMany()
                         .HasForeignKey("UrunId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Siparis");
+                });
+
+            modelBuilder.Entity("TelefoncuStok.Domain.SiparisKalemi", b =>
+                {
+                    b.HasOne("TelefoncuStok.Domain.Siparis", null)
+                        .WithMany("Kalemler")
+                        .HasForeignKey("SiparisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TelefoncuStok.Domain.Siparis", b =>
+                {
+                    b.Navigation("Kalemler");
                 });
 #pragma warning restore 612, 618
         }

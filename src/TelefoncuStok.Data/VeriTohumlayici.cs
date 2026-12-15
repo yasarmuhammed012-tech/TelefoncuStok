@@ -8,16 +8,21 @@ public static class VeriTohumlayici
 {
     public const string YoneticiEposta = "yonetici@ornek.test";
     public const string SaticiEposta = "satici@ornek.test";
+    public const string MusteriEposta = "musteri@ornek.test";
 
-    public static void Tohumla(StokDbContext db, string yoneticiHash, string saticiHash, DateTime simdiUtc)
+    public static void Tohumla(StokDbContext db, string parolaHash, DateTime simdiUtc)
     {
-        if (!db.Kullanicilar.Any())
-        {
-            db.Kullanicilar.AddRange(
-                new Kullanici { AdSoyad = "Örnek Yönetici", Eposta = YoneticiEposta, ParolaHash = yoneticiHash, Rol = Rol.Yonetici, OlusturmaTarihi = simdiUtc },
-                new Kullanici { AdSoyad = "Örnek Satıcı", Eposta = SaticiEposta, ParolaHash = saticiHash, Rol = Rol.Satici, OlusturmaTarihi = simdiUtc });
-            db.SaveChanges();
-        }
+        // Her demo hesap ayri kontrol edilir: eski bir veritabanina sonradan eklenen hesap (musteri) da gelir.
+        (string Ad, string Eposta, Rol Rol)[] hesaplar =
+        [
+            ("Örnek Yönetici", YoneticiEposta, Rol.Yonetici),
+            ("Örnek Satıcı", SaticiEposta, Rol.Satici),
+            ("Örnek Müşteri", MusteriEposta, Rol.Musteri),
+        ];
+        foreach (var (ad, eposta, rol) in hesaplar)
+            if (!db.Kullanicilar.Any(k => k.Eposta == eposta))
+                db.Kullanicilar.Add(new Kullanici { AdSoyad = ad, Eposta = eposta, ParolaHash = parolaHash, Rol = rol, OlusturmaTarihi = simdiUtc });
+        db.SaveChanges();
 
         if (db.Urunler.Any())
             return;

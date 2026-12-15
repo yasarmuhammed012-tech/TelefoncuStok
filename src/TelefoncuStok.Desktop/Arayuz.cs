@@ -26,7 +26,12 @@ internal static class Arayuz
         return false;
     }
 
-    public static string RolAdi(Rol rol) => rol == Rol.Yonetici ? "Yönetici" : "Satıcı";
+    public static string RolAdi(Rol rol) => rol switch
+    {
+        Rol.Yonetici => "Yönetici",
+        Rol.Satici => "Satıcı",
+        _ => "Müşteri",
+    };
 
     public static string Para(decimal tutar) => tutar.ToString("N2", Turkce) + " ₺";
 

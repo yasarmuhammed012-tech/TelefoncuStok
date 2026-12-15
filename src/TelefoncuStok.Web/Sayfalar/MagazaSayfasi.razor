@@ -1,0 +1,89 @@
+@inherits SayfaTabani
+
+@* [KH-11c] Herkese acik magaza vitrini *@
+<section class="vitrin-baslik">
+    <h1>Telefon ve aksesuarlar</h1>
+    <p>Stoktaki ürünler anlık gösterilir. Sepete ekle, üye ol ya da giriş yap, siparişini ver.</p>
+</section>
+
+<div class="filtre">
+    <label>Ara <input @bind="_arama" @bind:event="oninput" @bind:after="Yukle" placeholder="Ürün, marka ya da model" /></label>
+    <div class="kategori-secici">
+        <button class="@(_kategori is null ? "secili" : null)" @onclick="() => KategoriSec(null)">Tümü</button>
+        @foreach (var k in Kategoriler.Tumu)
+        {
+            <button class="@(_kategori == k ? "secili" : null)" @onclick="() => KategoriSec(k)">@k</button>
+        }
+    </div>
+</div>
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (_urunler.Count == 0)
+{
+    <div class="bos">Aradığın ürün bulunamadı.</div>
+}
+<div class="urun-izgara">
+    @foreach (var u in _urunler)
+    {
+        <article class="urun-kart @(u.StoktaVar ? null : "tukendi")">
+            <div class="urun-gorsel">@Simge(u.Kategori)</div>
+            <span class="kategori-etiket">@u.Kategori</span>
+            <h3>@u.Marka @u.Ad</h3>
+            <p class="urun-detay">@u.Detay</p>
+            <div class="urun-alt">
+                <b class="fiyat">@Arayuz.Para(u.Fiyat)</b>
+                <span class="stok-durumu @StokSinifi(u)">@StokMetni(u)</span>
+            </div>
+            <button class="birincil genis" disabled="@(!u.StoktaVar)" @onclick="() => SepeteEkle(u)">
+                @(u.StoktaVar ? "Sepete ekle" : "Tükendi")
+            </button>
+        </article>
+    }
+</div>
+
+@code {
+    private List<KatalogUrunu> _urunler = [];
+    private string _arama = "";
+    private string? _kategori;
+
+    protected override void Yukle() => Dene(() => _urunler = S.Urunler.Katalog(_arama, _kategori));
+
+    private void KategoriSec(string? kategori)
+    {
+        _kategori = kategori;
+        Yukle();
+    }
+
+    // [KH-11a] Sepete ekle: sepetteki adet stoktan fazla olamaz.
+    private void SepeteEkle(KatalogUrunu u)
+    {
+        if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, 1, u.Stok)))
+        {
+            Bilgi = $"'{u.Marka} {u.Ad}' sepete eklendi. Sepette {Sepet.UrunSayisi} ürün var.";
+            Kabuk.Yenile();
+        }
+    }
+
+    private static string Simge(string kategori) => kategori switch
+    {
+        Kategoriler.Telefon => "📱",
+        Kategoriler.Kilif => "🛡️",
+        Kategoriler.SarjAleti => "🔌",
+        _ => "🎧",
+    };
+
+    private static string StokMetni(KatalogUrunu u) => u.Stok switch
+    {
+        0 => "Tükendi",
+        <= 3 => $"Son {u.Stok} ürün",
+        _ => "Stokta",
+    };
+
+    private static string StokSinifi(KatalogUrunu u) => u.Stok switch
+    {
+        0 => "kirmizi",
+        <= 3 => "turuncu",
+        _ => "yesil",
+    };
+}

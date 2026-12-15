@@ -9,7 +9,22 @@ public static class Arayuz
 {
     private static readonly CultureInfo Turkce = CultureInfo.GetCultureInfo("tr-TR");
 
-    public static string RolAdi(Rol rol) => rol == Rol.Yonetici ? "Yönetici" : "Satıcı";
+    public static string RolAdi(Rol rol) => rol switch
+    {
+        Rol.Yonetici => "Yönetici",
+        Rol.Satici => "Satıcı",
+        _ => "Müşteri",
+    };
+
+    // Siparis durumuna gore rozet rengi (CSS sinifi).
+    public static string DurumSinifi(SiparisDurumu d) => d switch
+    {
+        SiparisDurumu.Alindi => "durum-rozet mavi",
+        SiparisDurumu.Hazirlaniyor => "durum-rozet sari",
+        SiparisDurumu.Kargoda => "durum-rozet mor",
+        SiparisDurumu.TeslimEdildi => "durum-rozet yesil",
+        _ => "durum-rozet gri",
+    };
 
     public static string Para(decimal tutar) => tutar.ToString("N2", Turkce) + " ₺";
 
@@ -107,6 +122,7 @@ public sealed class UrunTaslagi
 public abstract class SayfaTabani : ComponentBase
 {
     [Inject] protected Servisler S { get; set; } = default!;
+    [Inject] protected Sepet Sepet { get; set; } = default!;
     [CascadingParameter] protected App Kabuk { get; set; } = default!;
 
     protected string? Hata { get; set; }
@@ -131,4 +147,18 @@ public abstract class SayfaTabani : ComponentBase
         }
         return false;
     }
+
+    // App'in birakdigi tek seferlik mesaji al (or. "Siparisiniz alindi").
+    protected override void OnInitialized()
+    {
+        Yukle();
+        if (Kabuk.Bildirim is { } mesaj)
+        {
+            Bilgi = mesaj;
+            Kabuk.Bildirim = null;
+        }
+    }
+
+    // Sayfanin ilk verisini yukler; alt siniflar ezer (override).
+    protected virtual void Yukle() { }
 }

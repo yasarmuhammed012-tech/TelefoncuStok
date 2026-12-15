@@ -1,0 +1,49 @@
+@inherits SayfaTabani
+
+@* [KH-11f] Musterinin siparisleri *@
+<SayfaBasligi Baslik="Siparişlerim" Aciklama="Verdiğin siparişler ve durumları. Hazırlanmaya başlamadan iptal edebilirsin." />
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (_siparisler.Count == 0)
+{
+    <div class="kart bos">
+        Henüz siparişin yok.
+        <div class="eylemler ortala ust-bosluk"><button class="birincil" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Mağazaya git</button></div>
+    </div>
+}
+@foreach (var s in _siparisler)
+{
+    <SiparisKarti Siparis="s">
+        @if (s.IptalEdilebilirMi)
+        {
+            @if (_iptalEdilecek == s.Id)
+            {
+                <span class="durum red">Sipariş iptal edilsin mi?</span>
+                <button class="kucuk-dugme tehlike" @onclick="() => IptalEt(s.Id)">Evet, iptal et</button>
+                <button class="kucuk-dugme" @onclick="() => _iptalEdilecek = null">Vazgeç</button>
+            }
+            else
+            {
+                <button class="kucuk-dugme" @onclick="() => _iptalEdilecek = s.Id">Siparişi iptal et</button>
+            }
+        }
+    </SiparisKarti>
+}
+
+@code {
+    private List<Siparis> _siparisler = [];
+    private int? _iptalEdilecek;
+
+    protected override void Yukle() => Dene(() => _siparisler = S.Siparis.Siparislerim());
+
+    // [KH-11h]
+    private void IptalEt(int id)
+    {
+        _iptalEdilecek = null;
+        if (!Dene(() => S.Siparis.IptalEt(id)))
+            return;
+        Yukle();
+        Bilgi = $"Sipariş #{id} iptal edildi. Ödeme iadesi demo olduğu için yapılmaz.";
+    }
+}

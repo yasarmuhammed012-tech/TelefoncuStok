@@ -3,6 +3,8 @@
 <h2>Giriş yap</h2>
 <p class="soluk">Hesabınla oturum aç.</p>
 
+<Uyari Bilgi="@Bilgi" />
+
 <form @onsubmit="Gir">
     <label>
         E-posta
@@ -24,9 +26,12 @@
     <div class="demo-dugmeler">
         <button type="button" class="ikincil" @onclick="() => Doldur(Demo.Yonetici)">Yönetici</button>
         <button type="button" class="ikincil" @onclick="() => Doldur(Demo.Satici)">Satıcı</button>
+        <button type="button" class="ikincil" @onclick="() => Doldur(Demo.Musteri)">Müşteri</button>
     </div>
-    <span class="soluk">Yönetici ürün ekler, siler ve raporları görür; satıcı yalnızca satış yapar.</span>
+    <span class="soluk">Yönetici ürünleri ve raporları yönetir, satıcı dükkanda satış yapar, müşteri mağazadan sipariş verir.</span>
 </div>
+
+<p class="soluk ortala">Hesabın yok mu? <button type="button" class="baglanti" @onclick="() => Kabuk.Git(App.Sayfa.Kayit)">Üye ol</button></p>
 
 @code {
     [Parameter] public EventCallback GirisYapildi { get; set; }

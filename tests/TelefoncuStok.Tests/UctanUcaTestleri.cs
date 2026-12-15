@@ -72,4 +72,38 @@ public class UctanUcaTestleri
         var okunan = o.VeritabanindanOku(t.Id);
         Assert.Equal((1500m, 4), (okunan.SatisFiyati, okunan.StokAdedi));
     }
+
+    [Theory]
+    [MemberData(nameof(Veritabanlari))]
+    public void Musteri_uye_olur_siparis_verir_dukkan_hazirlar_ve_raporda_gorur(VeritabaniTuru tur)
+    {
+        using var o = new TestOrtami(tur);
+        var bugun = o.S.Rapor.Bugun();
+        o.YoneticiGirisi();
+        var onceki = o.S.Rapor.Ozet(bugun, bugun);
+        o.S.Kimlik.CikisYap();
+
+        // 1) Ziyaretci vitrinden sepete ekler, sonra uye olur
+        var sepet = new Sepet();
+        var kilif = o.S.Urunler.Katalog("şeffaf").Single();
+        sepet.Ekle(kilif.Id, kilif.Ad, kilif.Fiyat, 2, kilif.Stok);
+        o.S.KayitOl("Yeni Müşteri", "yeni@ornek.test", "Parola123", "Parola123");
+
+        // 2) Siparis verir
+        var siparis = o.S.Siparis.SiparisVer(sepet, TestOrtami.Teslimat, TestOrtami.TestKarti);
+        Assert.Equal(698m, siparis.Toplam);
+        o.S.Kimlik.CikisYap();
+
+        // 3) Satici siparisi gorur ve hazirlar
+        o.SaticiGirisi();
+        Assert.Contains(o.S.Siparis.TumSiparisler(), s => s.Id == siparis.Id && s.MusteriAdi == "Yeni Müşteri");
+        o.S.Siparis.Ilerlet(siparis.Id);
+        o.S.Kimlik.CikisYap();
+
+        // 4) Yonetici raporda online satisi gorur; stok dustu
+        o.YoneticiGirisi();
+        var sonraki = o.S.Rapor.Ozet(bugun, bugun);
+        Assert.Equal(onceki.Ciro + 698m, sonraki.Ciro);
+        Assert.Equal(kilif.Stok - 2, o.VeritabanindanOku(kilif.Id).StokAdedi);
+    }
 }
