@@ -20,7 +20,7 @@ public class DukkanTestleri
         o.DenizYoneticiGirisi();
         Assert.Equal("Deniz GSM", o.S.Oturum.DukkanAdi);
         var deniz = o.S.Urunler.Listele();
-        Assert.Equal(50, deniz.Count); // 23 iPhone + 23 kilif + 4 diger urun
+        Assert.Equal(96, deniz.Count); // 23 iPhone + 69 kilif + 4 diger urun
         Assert.All(deniz, u => Assert.Equal(Dukkan.DenizGsm, u.DukkanId));
         o.S.Kimlik.CikisYap();
 
@@ -83,7 +83,7 @@ public class DukkanTestleri
         using var o = new TestOrtami();
         var katalog = o.S.Urunler.Katalog();
         Assert.Equal(new[] { "Deniz GSM", "Telefoncu Merkez" }, katalog.Select(u => u.DukkanAdi).Distinct().Order());
-        Assert.Equal(50, o.S.Urunler.Katalog(dukkanId: Dukkan.DenizGsm).Count);
+        Assert.Equal(96, o.S.Urunler.Katalog(dukkanId: Dukkan.DenizGsm).Count);
         Assert.Equal(2, o.S.Urunler.Dukkanlar().Count);
     }
 

@@ -29,7 +29,7 @@ public static class VeriTohumlayici
         if (!db.Urunler.Any(u => u.DukkanId == Dukkan.DenizGsm))
             UrunleriVeSatislariEkle(db, Dukkan.DenizGsm, DenizGsmUrunleri(), DenizSaticiEposta, simdiUtc,
             [
-                (46, 2, 12), (32, 1, 10), (48, 1, 9), (9, 1, 7), (49, 2, 6), (37, 2, 4), (46, 1, 2), (48, 1, 1), (47, 1, 0),
+                (92, 2, 12), (50, 1, 10), (94, 1, 9), (9, 1, 7), (95, 2, 6), (65, 2, 4), (92, 1, 2), (94, 1, 1), (93, 1, 0),
             ]);
     }
 
@@ -110,8 +110,8 @@ public static class VeriTohumlayici
     ];
 
     // [KH-13c] Deniz GSM: iPhone 11'den 18'e (her nesilde duz, Pro ve Pro Max; duz iPhone 18 henuz cikmadi),
-    // her telefona uyumlu bir kilif ve birkac diger urun. Siralama onemli: gecmis satislar sira numarasiyla baglanir.
-    //  0-22  telefonlar, 23-45 kiliflar (ayni sirada), 46 Redmi 13C, 47 Galaxy S24, 48 GaN sarj, 49 Redmi Buds 6
+    // her telefona 3 farkli kilif ve birkac diger urun. Siralama onemli: gecmis satislar sira numarasiyla baglanir.
+    //  0-22 telefonlar, 23-91 kiliflar (telefon n'in kiliflari 23+3n..23+3n+2), 92 Redmi 13C, 93 Galaxy S24, 94 GaN sarj, 95 Redmi Buds 6
     public static List<Urun> DenizGsmUrunleri()
     {
         List<Urun> urunler = [];
@@ -120,17 +120,27 @@ public static class VeriTohumlayici
             Ad = i.Model, Marka = "Apple", AlisFiyati = i.Alis, SatisFiyati = i.Satis, StokAdedi = i.Stok, KritikStok = 2,
             DepolamaGb = i.DepolamaGb, RamGb = i.RamGb, Renk = i.Renk, Gorsel = $"gorseller/{i.Dosya}.jpg",
         }));
-        urunler.AddRange(IPhonelar.Select((i, n) => new Kilif
+        for (var n = 0; n < IPhonelar.Length; n++)
         {
-            Ad = KilifTurleri[n % KilifTurleri.Length].Ad, Marka = KilifTurleri[n % KilifTurleri.Length].Marka,
-            AlisFiyati = i.Model.Contains("Max") ? 220 : 180, SatisFiyati = i.Model.Contains("Max") ? 499 : 449,
-            StokAdedi = 6 + n % 7, KritikStok = 3, UyumluModel = i.Model, Malzeme = KilifTurleri[n % KilifTurleri.Length].Malzeme,
-            Gorsel = $"gorseller/kilif-{i.Dosya}.svg",
-        }));
+            var i = IPhonelar[n];
+            var maxMi = i.Model.Contains("Max");
+            for (var s = 0; s < 3; s++)
+            {
+                var stil = ModelinKilifStilleri(n)[s];
+                var (ad, marka, malzeme, alis, satis) = KilifStilleri[stil];
+                urunler.Add(new Kilif
+                {
+                    Ad = ad, Marka = marka, Malzeme = malzeme, UyumluModel = i.Model,
+                    AlisFiyati = alis + (maxMi ? 30 : 0), SatisFiyati = satis + (maxMi ? 50 : 0),
+                    StokAdedi = 5 + (n * 3 + s) % 8, KritikStok = 3,
+                    Gorsel = stil == "silikon" ? $"gorseller/kilif-{i.Dosya}.svg" : $"gorseller/kilif-{i.Dosya}-{stil}.svg",
+                });
+            }
+        }
 
-        // iPhone 17 kilifi icin cizim yerine gercek fotograf var (Apple silikon kilif).
-        var kilif17 = (Kilif)urunler.First(u => u is Kilif k && k.UyumluModel == "iPhone 17");
-        (kilif17.Ad, kilif17.Marka, kilif17.Malzeme, kilif17.Gorsel) = ("Silikon Kılıf", "Apple", "Silikon", "gorseller/kilif-iphone-17.jpg");
+        // iPhone 17 silikon kilifi icin cizim yerine gercek fotograf var (Apple silikon kilif).
+        var kilif17 = (Kilif)urunler.First(u => u is Kilif k && k.UyumluModel == "iPhone 17" && k.Gorsel!.EndsWith("kilif-iphone-17.svg"));
+        (kilif17.Ad, kilif17.Marka, kilif17.Gorsel) = ("MagSafe Silikon Kılıf", "Apple", "gorseller/kilif-iphone-17.jpg");
         kilif17.AlisFiyati = 1200;
         kilif17.SatisFiyati = 1999;
 
@@ -144,12 +154,23 @@ public static class VeriTohumlayici
         return urunler;
     }
 
-    private static readonly (string Ad, string Marka, string Malzeme)[] KilifTurleri =
-    [
-        ("Şeffaf Kılıf", "Spigen", "TPU"),
-        ("Darbe Emici Kılıf", "Ringke", "TPU + PC"),
-        ("MagSafe Silikon Kılıf", "ESR", "Silikon"),
-    ];
+    // Her modelde MagSafe silikon var; diger iki stil modelden modele doner (cizimler de ayni kurala gore yapildi).
+    private static readonly string[] DonenStiller = ["seffaf", "mermer", "karbon", "deri", "cuzdan", "darbe", "simli"];
+
+    public static string[] ModelinKilifStilleri(int modelSirasi) =>
+        ["silikon", DonenStiller[2 * modelSirasi % 7], DonenStiller[(2 * modelSirasi + 1) % 7]];
+
+    private static readonly Dictionary<string, (string Ad, string Marka, string Malzeme, decimal Alis, decimal Satis)> KilifStilleri = new()
+    {
+        ["silikon"] = ("MagSafe Silikon Kılıf", "ESR", "Silikon", 200, 449),
+        ["seffaf"] = ("Şeffaf Kılıf", "Spigen", "TPU", 120, 299),
+        ["mermer"] = ("Mermer Desenli Kılıf", "Deniz Aksesuar", "Sert PC", 110, 279),
+        ["karbon"] = ("Karbon Fiber Kılıf", "Spigen", "TPU", 160, 379),
+        ["deri"] = ("Deri Kılıf", "Deniz Aksesuar", "Suni deri", 230, 549),
+        ["cuzdan"] = ("Cüzdanlı Kapaklı Kılıf", "Deniz Aksesuar", "Suni deri", 250, 599),
+        ["darbe"] = ("Darbe Emici Kılıf", "Ringke", "TPU + PC", 180, 429),
+        ["simli"] = ("Simli Kılıf", "Deniz Aksesuar", "TPU", 100, 249),
+    };
 
     // Ornek fiyatlar (TL) demo icindir. Stoklar kritik seviyenin (2) uzerinde tutulur.
     private static readonly (string Model, string Dosya, int DepolamaGb, int RamGb, string Renk, decimal Alis, decimal Satis, int Stok)[] IPhonelar =

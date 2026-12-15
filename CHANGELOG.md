@@ -2,6 +2,11 @@
 
 Sürüm numaraları [semantic versioning](https://semver.org/lang/tr/) kurallarına uyar. Numara `Directory.Build.props` dosyasındaki `<Version>` alanından gelir ve iki arayüzde de görünür.
 
+## [0.3.1] - 2026-12-15
+
+### Eklendi
+- Deniz GSM'de her iPhone modeli için 3 farklı kılıf (toplam 69). 8 çeşit var: MagSafe silikon, şeffaf, mermer desenli, karbon fiber, deri, cüzdanlı kapaklı, darbe emici, simli. Her birinin kendi çizimi var. Dükkanın toplam 96 ürünü var.
+
 ## [0.3.0] - 2026-12-15
 
 ### Eklendi

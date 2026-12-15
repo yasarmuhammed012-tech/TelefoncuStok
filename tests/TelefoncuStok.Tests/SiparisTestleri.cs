@@ -103,7 +103,7 @@ public class SiparisTestleri
     {
         using var o = new TestOrtami();
         var katalog = o.S.Urunler.Katalog();
-        Assert.Equal(59, katalog.Count); // Telefoncu Merkez 9 + Deniz GSM 50
+        Assert.Equal(105, katalog.Count); // Telefoncu Merkez 9 + Deniz GSM 96
         Assert.DoesNotContain(typeof(KatalogUrunu).GetProperties(), p => p.Name.Contains("Alis"));
     }
 

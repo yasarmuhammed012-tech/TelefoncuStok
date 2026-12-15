@@ -16,7 +16,7 @@ public class GorselTestleri
     }
 
     [Fact]
-    public void Deniz_gsm_iphone_11den_18e_her_telefon_icin_bir_kilif_satar()
+    public void Deniz_gsm_iphone_11den_18e_her_telefon_icin_uc_farkli_kilif_satar()
     {
         var urunler = VeriTohumlayici.DenizGsmUrunleri();
         var iphonelar = urunler.OfType<Telefon>().Where(t => t.Marka == "Apple").Select(t => t.Ad).ToList();
@@ -24,7 +24,10 @@ public class GorselTestleri
         Assert.Contains("iPhone 11", iphonelar);
         Assert.Contains("iPhone 18 Pro Max", iphonelar);
         Assert.DoesNotContain("iPhone 18", iphonelar); // duz iPhone 18 henuz cikmadi
-        Assert.Equal(iphonelar, urunler.OfType<Kilif>().Select(k => k.UyumluModel));
+        var kiliflar = urunler.OfType<Kilif>().ToList();
+        Assert.Equal(iphonelar.SelectMany(m => Enumerable.Repeat(m, 3)), kiliflar.Select(k => k.UyumluModel));
+        Assert.All(kiliflar.GroupBy(k => k.UyumluModel), g => Assert.Equal(3, g.Select(k => k.Ad).Distinct().Count()));
+        Assert.Equal(8, kiliflar.Select(k => k.Ad).Distinct().Count()); // 8 farkli kilif cesidi
     }
 
     [Fact]
@@ -32,7 +35,8 @@ public class GorselTestleri
     {
         var kok = WebKoku();
         var gorseller = VeriTohumlayici.DenizGsmUrunleri().Select(u => u.Gorsel).OfType<string>().ToList();
-        Assert.Equal(46, gorseller.Count);
+        Assert.Equal(92, gorseller.Count);
+        Assert.Equal(92, gorseller.Distinct().Count());
         Assert.All(gorseller, g => Assert.True(File.Exists(Path.Combine(kok, g)), $"Eksik görsel: {g}"));
 
         // Fotograflar (jpg) lisans geregi kaynak listesinde olmali; cizimler (svg) projenin kendisine ait.

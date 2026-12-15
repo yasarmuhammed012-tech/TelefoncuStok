@@ -22,7 +22,7 @@ Telefon ve aksesuar dükkanları için stok, satış ve online sipariş uygulama
 ## Özellikler
 
 - **Dükkanlar (pazaryeri):** Telefoncu Merkez ve Deniz GSM. Her dükkanın çalışanı yalnızca kendi ürünlerini, satışlarını, siparişlerini ve raporlarını görür. Müşteri tüm dükkanlardan alışveriş yapar; sepetteki ürünler dükkan başına ayrı siparişe bölünür.
-- **Deniz GSM iPhone kataloğu:** iPhone 11'den 18 Pro Max'e kadar düz, Pro ve Pro Max modeller ve her birinin kılıfı, vitrinde görselleriyle.
+- **Deniz GSM iPhone kataloğu:** iPhone 11'den 18 Pro Max'e kadar düz, Pro ve Pro Max modeller ve her birine 3 farklı kılıf (8 çeşit), vitrinde görselleriyle.
 - **Giriş ve roller:** Yönetici ürün ekler, düzenler, siler, stok girişi yapar ve raporları görür. Satıcı dükkanda satış yapar. Müşteri web mağazasından sipariş verir.
 - **Müşteri mağazası (web):** Herkes vitrini gezebilir; sepete ekleyip üye olarak ya da giriş yaparak sipariş verir, siparişlerini takip eder ve hazırlanmadan iptal edebilir. Ödeme **demodur**: kart formu denetlenir ama para çekilmez (test kartı `4242 4242 4242 4242`).
 - **Siparişler (dükkan):** Gelen siparişler web ve masaüstünde listelenir; Alındı → Hazırlanıyor → Kargoda → Teslim edildi diye ilerletilir. İptalde stok geri eklenir.
@@ -92,4 +92,4 @@ Uçtan uca testler her senaryoyu hem SQLite (masaüstü) hem bellek içi veritab
 
 ## Görsel kaynakları
 
-Telefon fotoğrafları [Wikimedia Commons](https://commons.wikimedia.org/)'taki özgür lisanslı eserlerdir (CC BY-SA 4.0, CC BY 2.0 ve CC0). Her fotoğrafın yazarı, lisansı ve kaynak sayfası `src/TelefoncuStok.Data/GorselKaynaklari.cs` dosyasında ve sitedeki **Görsel kaynakları** sayfasında yazılıdır. Fotoğraflar Commons'un 500 piksellik kopyalarıdır, başka değişiklik yapılmamıştır. Kılıf çizimleri (`kilif-iphone-*.svg`) bu proje için hazırlanmıştır. Apple ve iPhone, Apple Inc.'in ticari markalarıdır; projenin Apple ile bağlantısı yoktur.
+Telefon fotoğrafları [Wikimedia Commons](https://commons.wikimedia.org/)'taki özgür lisanslı eserlerdir (CC BY-SA 4.0, CC BY 2.0 ve CC0). Her fotoğrafın yazarı, lisansı ve kaynak sayfası `src/TelefoncuStok.Data/GorselKaynaklari.cs` dosyasında ve sitedeki **Görsel kaynakları** sayfasında yazılıdır. Fotoğraflar Commons'un 500 piksellik kopyalarıdır, başka değişiklik yapılmamıştır. Kılıf çizimleri (`kilif-iphone-*.svg`; iPhone 17 silikon kılıf hariç) bu proje için hazırlanmıştır. Apple ve iPhone, Apple Inc.'in ticari markalarıdır; projenin Apple ile bağlantısı yoktur.
