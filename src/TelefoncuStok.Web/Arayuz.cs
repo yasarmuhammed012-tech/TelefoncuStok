@@ -31,6 +31,9 @@ public static class Arayuz
     public static string Tarih(DateTime utc) =>
         DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("dd.MM.yyyy HH:mm", Turkce);
 
+    // Yuzde: "%12,5" (Turkce yazim: isaret sayinin onunde).
+    public static string Oran(decimal yuzde) => "%" + yuzde.ToString("0.0", Turkce);
+
     public static string Gun(DateOnly gun) => gun.ToString("dd.MM", Turkce);
 
     // "Ornek Yonetici" -> "ÖY"

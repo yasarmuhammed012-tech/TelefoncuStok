@@ -2,6 +2,17 @@
 
 Sürüm numaraları [semantic versioning](https://semver.org/lang/tr/) kurallarına uyar. Numara `Directory.Build.props` dosyasındaki `<Version>` alanından gelir ve iki arayüzde de görünür.
 
+## [0.4.0] - 2026-12-15
+
+### Eklendi
+- Çalışan ürün listesinde gelişmiş filtreler: marka, stok durumu (stokta / kritik / tükenen), fiyat aralığı ve sıralama (en çok satan, kâr yüzdesi, fiyat, stok). Web ve masaüstü.
+- Kârlılık görünümü: her ürünün geliş (alış) fiyatı, birim kârı, kâr yüzdesi (`Urun.KarYuzdesi`, satış fiyatı üzerinden) ve son 30 günde satılan adet (`RaporServisi.UrunPerformanslari`). Web'de özet kartları, "En çok satanlar" ve "En yüksek kâr yüzdesi" listeleri.
+- Yeni müşteri vitrini: büyük arama kutusu ve hızlı kategoriler, sol filtre paneli (dükkan, kategori, marka, fiyat aralığı, yalnızca stokta olanlar), sıralama, etkin filtre etiketleri, yeni ürün kartları, "Daha fazla göster" ve sepete ekleme bildirimi. Telefonda filtre paneli açılır kapanır.
+- `FiltreVeKarlilikTestleri`; kod haritasına KH-14 ve KH-15.
+
+### Değişti
+- Satıcı da geliş fiyatını ve kârı görür (önceden yalnızca yönetici). Müşteri vitrininde bu bilgiler yine gösterilmez.
+
 ## [0.3.1] - 2026-12-15
 
 ### Eklendi

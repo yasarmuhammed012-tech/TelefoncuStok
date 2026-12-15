@@ -23,6 +23,8 @@ Telefon ve aksesuar dükkanları için stok, satış ve online sipariş uygulama
 
 - **Dükkanlar (pazaryeri):** Telefoncu Merkez ve Deniz GSM. Her dükkanın çalışanı yalnızca kendi ürünlerini, satışlarını, siparişlerini ve raporlarını görür. Müşteri tüm dükkanlardan alışveriş yapar; sepetteki ürünler dükkan başına ayrı siparişe bölünür.
 - **Deniz GSM iPhone kataloğu:** iPhone 11'den 18 Pro Max'e kadar düz, Pro ve Pro Max modeller ve her birine 3 farklı kılıf (8 çeşit), vitrinde görselleriyle.
+- **Kârlılık ve filtreler (çalışan):** Ürünler sayfasında geliş fiyatı, birim kâr, kâr yüzdesi ve son 30 günde satılan adet; marka, stok durumu, fiyat aralığı ve en çok satan / kâr yüzdesi sıralaması.
+- **Müşteri vitrini:** Arama, dükkan / kategori / marka / fiyat filtreleri, sıralama ve sepete ekleme bildirimi.
 - **Giriş ve roller:** Yönetici ürün ekler, düzenler, siler, stok girişi yapar ve raporları görür. Satıcı dükkanda satış yapar. Müşteri web mağazasından sipariş verir.
 - **Müşteri mağazası (web):** Herkes vitrini gezebilir; sepete ekleyip üye olarak ya da giriş yaparak sipariş verir, siparişlerini takip eder ve hazırlanmadan iptal edebilir. Ödeme **demodur**: kart formu denetlenir ama para çekilmez (test kartı `4242 4242 4242 4242`).
 - **Siparişler (dükkan):** Gelen siparişler web ve masaüstünde listelenir; Alındı → Hazırlanıyor → Kargoda → Teslim edildi diye ilerletilir. İptalde stok geri eklenir.

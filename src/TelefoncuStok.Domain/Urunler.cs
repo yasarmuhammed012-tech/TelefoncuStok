@@ -71,6 +71,10 @@ public abstract class Urun
     public decimal BirimKar => SatisFiyati - AlisFiyati;
     public decimal StokDegeri => AlisFiyati * StokAdedi;
 
+    // [KH-14a] Kar yuzdesi (marj): satis fiyatinin yuzde kaci kar olarak kalir.
+    // Ornek: alis 80, satis 100 -> birim kar 20 -> %20.
+    public decimal KarYuzdesi => SatisFiyati == 0 ? 0 : Math.Round(BirimKar / SatisFiyati * 100, 1);
+
     // Her alt sinif kendi kategorisini soylemek ZORUNDA.
     public abstract string Kategori { get; }
 

@@ -1,102 +1,336 @@
 @inherits SayfaTabani
 
-@* [KH-11c] Herkese acik magaza vitrini *@
-<section class="vitrin-baslik">
-    <h1>Telefon ve aksesuarlar</h1>
-    <p>@_dukkanlar.Count dükkanın ürünleri tek yerde. Sepete ekle, üye ol ya da giriş yap, siparişini ver.</p>
-</section>
-
-@* [KH-12a] Dukkan secici *@
-<div class="kategori-secici dukkan-secici">
-    <button class="@(_dukkanId is null ? "secili" : null)" @onclick="() => DukkanSec(null)">Tüm dükkanlar</button>
-    @foreach (var d in _dukkanlar)
-    {
-        <button class="@(_dukkanId == d.Id ? "secili" : null)" title="@d.Aciklama" @onclick="() => DukkanSec(d.Id)">🏪 @d.Ad</button>
-    }
-</div>
-
-<div class="filtre">
-    <label>Ara <input @bind="_arama" @bind:event="oninput" @bind:after="Yukle" placeholder="Ürün, marka ya da model" /></label>
-    <div class="kategori-secici">
-        <button class="@(_kategori is null ? "secili" : null)" @onclick="() => KategoriSec(null)">Tümü</button>
-        @foreach (var k in Kategoriler.Tumu)
+@* [KH-11c / KH-15] Herkese acik magaza vitrini *@
+<section class="vitrin-hero">
+    <div class="hero-metin">
+        <span class="hero-etiket">🏪 @_dukkanlar.Count dükkan · @_tumu.Count ürün</span>
+        <h1>Telefonun ve aksesuarının tek adresi</h1>
+        <p>iPhone'dan Galaxy'ye telefonlar, her modele kılıf, hızlı şarj aletleri ve kulaklıklar. Farklı dükkanların ürünlerini tek sepette topla.</p>
+        <div class="hero-arama">
+            <span>🔍</span>
+            <input @bind="_arama" @bind:event="oninput" @bind:after="FiltreDegisti" placeholder="Ürün, marka ya da telefon modeli ara (ör. iPhone 15 kılıf)" aria-label="Ürün ara" />
+            @if (_arama.Length > 0)
+            {
+                <button class="arama-temizle" title="Aramayı temizle" @onclick="AramayiTemizle">✕</button>
+            }
+        </div>
+        <div class="hizli-kategoriler">
+            @foreach (var k in Kategoriler.Tumu)
+            {
+                <button class="@(_kategori == k ? "secili" : null)" @onclick="() => KategoriSec(_kategori == k ? null : k)">
+                    <span>@Simge(k)</span>@k
+                </button>
+            }
+        </div>
+    </div>
+    <div class="hero-vitrin" aria-hidden="true">
+        @foreach (var u in _heroUrunleri)
         {
-            <button class="@(_kategori == k ? "secili" : null)" @onclick="() => KategoriSec(k)">@k</button>
+            <img src="@u.Gorsel" alt="" />
         }
     </div>
+</section>
+
+<div class="guven-seridi">
+    <span>🛒 Farklı dükkanlardan tek sepet</span>
+    <span>📦 Siparişini adım adım takip et</span>
+    <span>↩️ Hazırlanmadan önce iptal</span>
+    <span>🔒 Demo ödeme: para çekilmez</span>
 </div>
 
-<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+<div class="magaza-duzen">
+    @* [KH-15a] Filtre paneli: dukkan, kategori, marka, fiyat araligi, stok *@
+    <aside class="filtre-paneli @(_filtrelerAcik ? "acik" : null)">
+        <div class="panel-baslik">
+            <b>Filtreler</b>
+            @if (AktifFiltreSayisi > 0)
+            {
+                <button class="baglanti" @onclick="Temizle">Temizle (@AktifFiltreSayisi)</button>
+            }
+        </div>
 
-@if (_urunler.Count == 0)
+        <div class="filtre-grubu">
+            <h4>Dükkan</h4>
+            <label class="secim"><input type="radio" name="dukkan" checked="@(_dukkanId is null)" @onchange="() => DukkanSec(null)" /> Tüm dükkanlar <small>@_tumu.Count</small></label>
+            @foreach (var d in _dukkanlar)
+            {
+                <label class="secim" title="@d.Aciklama"><input type="radio" name="dukkan" checked="@(_dukkanId == d.Id)" @onchange="() => DukkanSec(d.Id)" /> @d.Ad <small>@_tumu.Count(u => u.DukkanId == d.Id)</small></label>
+            }
+        </div>
+
+        <div class="filtre-grubu">
+            <h4>Kategori</h4>
+            <label class="secim"><input type="radio" name="kategori" checked="@(_kategori is null)" @onchange="() => KategoriSec(null)" /> Tümü <small>@DukkandakiUrunler.Count()</small></label>
+            @foreach (var k in Kategoriler.Tumu)
+            {
+                <label class="secim"><input type="radio" name="kategori" checked="@(_kategori == k)" @onchange="() => KategoriSec(k)" /> @k <small>@DukkandakiUrunler.Count(u => u.Kategori == k)</small></label>
+            }
+        </div>
+
+        <div class="filtre-grubu">
+            <h4>Marka</h4>
+            @foreach (var (marka, sayi) in MarkaSayilari)
+            {
+                <label class="secim"><input type="checkbox" checked="@_markalar.Contains(marka)" @onchange="() => MarkaDegistir(marka)" /> @marka <small>@sayi</small></label>
+            }
+        </div>
+
+        <div class="filtre-grubu">
+            <h4>Fiyat (₺)</h4>
+            <div class="fiyat-araligi">
+                <input type="number" min="0" placeholder="En az" @bind="_enAz" @bind:after="FiltreDegisti" aria-label="En az fiyat" />
+                <span>–</span>
+                <input type="number" min="0" placeholder="En çok" @bind="_enCok" @bind:after="FiltreDegisti" aria-label="En çok fiyat" />
+            </div>
+            <div class="hizli-fiyatlar">
+                @foreach (var (ad, enAz, enCok) in FiyatAraliklari)
+                {
+                    <button class="@(_enAz == enAz && _enCok == enCok ? "secili" : null)" @onclick="() => FiyatSec(enAz, enCok)">@ad</button>
+                }
+            </div>
+        </div>
+
+        <div class="filtre-grubu">
+            <label class="secim anahtar"><input type="checkbox" @bind="_yalnizStokta" @bind:after="FiltreDegisti" /> Yalnızca stokta olanlar</label>
+        </div>
+    </aside>
+
+    <section class="sonuclar">
+        <div class="sonuc-ust">
+            <button class="ikincil filtre-ac" @onclick="() => _filtrelerAcik = !_filtrelerAcik">☰ Filtreler @(AktifFiltreSayisi > 0 ? $"({AktifFiltreSayisi})" : "")</button>
+            <div>
+                <b>@_urunler.Count ürün</b>
+                @if (_dukkanId is int id)
+                {
+                    <span class="soluk"> · @_dukkanlar.FirstOrDefault(d => d.Id == id)?.Ad</span>
+                }
+            </div>
+            <label class="siralama">
+                Sırala
+                <select @bind="_siralama" @bind:after="FiltreDegisti">
+                    <option value="@KatalogSiralama.Onerilen">Önerilen</option>
+                    <option value="@KatalogSiralama.FiyatArtan">Fiyat: düşükten yükseğe</option>
+                    <option value="@KatalogSiralama.FiyatAzalan">Fiyat: yüksekten düşüğe</option>
+                    <option value="@KatalogSiralama.AdAZ">Ada göre (A-Z)</option>
+                </select>
+            </label>
+        </div>
+
+        @if (AktifFiltreSayisi > 0)
+        {
+            <div class="aktif-filtreler">
+                @if (_kategori is not null) { <button @onclick="() => KategoriSec(null)">@_kategori ✕</button> }
+                @foreach (var m in _markalar.ToList()) { <button @onclick="() => MarkaDegistir(m)">@m ✕</button> }
+                @if (_enAz is not null || _enCok is not null) { <button @onclick="() => FiyatSec(null, null)">@FiyatEtiketi ✕</button> }
+                @if (_yalnizStokta) { <button @onclick="StoktaKaldir">Stokta olanlar ✕</button> }
+                @if (_arama.Length > 0) { <button @onclick="AramayiTemizle">"@_arama" ✕</button> }
+            </div>
+        }
+
+        <Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+        @if (_urunler.Count == 0)
+        {
+            <div class="bos-sonuc">
+                <div>🔎</div>
+                <b>Aradığın ürünü bulamadık</b>
+                <p class="soluk">Farklı bir kelime dene ya da filtreleri temizle.</p>
+                <button class="birincil" @onclick="Temizle">Filtreleri temizle</button>
+            </div>
+        }
+
+        <div class="urun-izgara">
+            @foreach (var u in _urunler.Take(_gosterilen))
+            {
+                var sepettekiAdet = Sepet.Kalemler.FirstOrDefault(k => k.UrunId == u.Id)?.Adet ?? 0;
+                <article class="urun-kart @(u.StoktaVar ? null : "tukendi")">
+                    @* [KH-13a] Gorseli olan urunde fotograf ya da cizim, olmayanda kategori simgesi *@
+                    <div class="urun-gorsel @(u.Gorsel is null ? null : "resimli")">
+                        @if (u.Gorsel is null)
+                        {
+                            @Simge(u.Kategori)
+                        }
+                        else
+                        {
+                            <img src="@u.Gorsel" alt="@u.Marka @u.Ad" loading="lazy" />
+                        }
+                        <span class="rozet-dukkan">🏪 @u.DukkanAdi</span>
+                        @if (!u.StoktaVar)
+                        {
+                            <span class="rozet-stok kirmizi-zemin">Tükendi</span>
+                        }
+                        else if (u.Stok <= 3)
+                        {
+                            <span class="rozet-stok turuncu-zemin">Son @u.Stok ürün</span>
+                        }
+                    </div>
+                    <div class="kart-govde">
+                        <span class="kart-marka">@u.Marka · @u.Kategori</span>
+                        <h3>@u.Ad</h3>
+                        <p class="urun-detay">@Ozellik(u)</p>
+                        <div class="kart-alt">
+                            <b class="fiyat">@Arayuz.Para(u.Fiyat)</b>
+                            <button class="sepete-ekle @(sepettekiAdet > 0 ? "sepette" : null)" disabled="@(!u.StoktaVar)" @onclick="() => SepeteEkle(u)"
+                                    title="@(sepettekiAdet > 0 ? $"Sepette {sepettekiAdet} adet var, bir tane daha ekle" : "Sepete ekle")">
+                                @(u.StoktaVar ? (sepettekiAdet > 0 ? $"✓ Sepette ({sepettekiAdet})" : "+ Sepete ekle") : "Tükendi")
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        @if (_urunler.Count > _gosterilen)
+        {
+            <div class="daha-fazla">
+                <button class="ikincil" @onclick="() => _gosterilen += SayfaBoyu">Daha fazla göster (@(_urunler.Count - _gosterilen) ürün daha)</button>
+            </div>
+        }
+    </section>
+</div>
+
+@if (_bildirim is not null)
 {
-    <div class="bos">Aradığın ürün bulunamadı.</div>
+    <div class="sepet-bildirimi" role="status">
+        <span>✓ @_bildirim</span>
+        <button class="baglanti" @onclick="() => Kabuk.Git(App.Sayfa.Sepet)">Sepete git →</button>
+    </div>
 }
-<div class="urun-izgara">
-    @foreach (var u in _urunler)
-    {
-        <article class="urun-kart @(u.StoktaVar ? null : "tukendi")">
-            @* [KH-13a] Gorseli olan urunde fotograf ya da cizim, olmayanda kategori simgesi *@
-            <div class="urun-gorsel @(u.Gorsel is null ? null : "resimli")">
-                @if (u.Gorsel is null)
-                {
-                    @Simge(u.Kategori)
-                }
-                else
-                {
-                    <img src="@u.Gorsel" alt="@u.Marka @u.Ad" loading="lazy" />
-                }
-            </div>
-            <div class="etiket-satiri">
-                <span class="kategori-etiket">@u.Kategori</span>
-                <span class="dukkan-etiket">🏪 @u.DukkanAdi</span>
-            </div>
-            <h3>@u.Marka @u.Ad</h3>
-            <p class="urun-detay">@u.Detay</p>
-            <div class="urun-alt">
-                <b class="fiyat">@Arayuz.Para(u.Fiyat)</b>
-                <span class="stok-durumu @StokSinifi(u)">@StokMetni(u)</span>
-            </div>
-            <button class="birincil genis" disabled="@(!u.StoktaVar)" @onclick="() => SepeteEkle(u)">
-                @(u.StoktaVar ? "Sepete ekle" : "Tükendi")
-            </button>
-        </article>
-    }
-</div>
 
 @code {
+    private const int SayfaBoyu = 24;
+
+    private List<KatalogUrunu> _tumu = [];
     private List<KatalogUrunu> _urunler = [];
+    private List<KatalogUrunu> _heroUrunleri = [];
+    private List<Dukkan> _dukkanlar = [];
     private string _arama = "";
     private string? _kategori;
     private int? _dukkanId;
-    private List<Dukkan> _dukkanlar = [];
+    private readonly HashSet<string> _markalar = [];
+    private decimal? _enAz;
+    private decimal? _enCok;
+    private bool _yalnizStokta;
+    private KatalogSiralama _siralama = KatalogSiralama.Onerilen;
+    private int _gosterilen = SayfaBoyu;
+    private bool _filtrelerAcik;
+    private string? _bildirim;
+    private int _bildirimNo;
+
+    private static readonly (string Ad, decimal? EnAz, decimal? EnCok)[] FiyatAraliklari =
+    [
+        ("500 ₺ altı", null, 500m),
+        ("500 – 5.000 ₺", 500m, 5000m),
+        ("5.000 – 40.000 ₺", 5000m, 40000m),
+        ("40.000 ₺ üstü", 40000m, null),
+    ];
 
     protected override void Yukle() => Dene(() =>
     {
         _dukkanlar = S.Urunler.Dukkanlar();
-        _urunler = S.Urunler.Katalog(_arama, _kategori, _dukkanId);
+        _tumu = S.Urunler.Katalog();
+        _heroUrunleri = new[] { "iPhone 17 Pro", "iPhone 18 Pro Max", "iPhone 16" }
+            .Select(ad => _tumu.FirstOrDefault(u => u.Ad == ad && u.Gorsel is not null))
+            .OfType<KatalogUrunu>().ToList();
+        Listele();
     });
+
+    // [KH-15a] Secilen filtrelerle vitrin -> UrunServisi.Katalog(KatalogFiltresi)
+    private void Listele() => Dene(() =>
+        _urunler = S.Urunler.Katalog(new KatalogFiltresi(_arama, _kategori, _dukkanId, _markalar.ToList(),
+            _enAz, _enCok, _yalnizStokta, _siralama)));
+
+    private void FiltreDegisti()
+    {
+        _gosterilen = SayfaBoyu;
+        Listele();
+    }
+
+    private IEnumerable<KatalogUrunu> DukkandakiUrunler => _tumu.Where(u => _dukkanId is null || u.DukkanId == _dukkanId);
+
+    // Secili dukkan ve kategorideki markalar, urun sayisiyla.
+    private IEnumerable<(string, int)> MarkaSayilari => DukkandakiUrunler
+        .Where(u => _kategori is null || u.Kategori == _kategori)
+        .GroupBy(u => u.Marka).OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
+        .Select(g => (g.Key, g.Count()));
+
+    private int AktifFiltreSayisi =>
+        (_kategori is null ? 0 : 1) + _markalar.Count + (_enAz is null && _enCok is null ? 0 : 1)
+        + (_yalnizStokta ? 1 : 0) + (_arama.Length > 0 ? 1 : 0);
+
+    private string FiyatEtiketi => (_enAz, _enCok) switch
+    {
+        (null, decimal c) => $"{Arayuz.Para(c)} altı",
+        (decimal a, null) => $"{Arayuz.Para(a)} üstü",
+        _ => $"{Arayuz.Para(_enAz ?? 0)} – {Arayuz.Para(_enCok ?? 0)}",
+    };
 
     private void DukkanSec(int? dukkanId)
     {
         _dukkanId = dukkanId;
-        Yukle();
+        _markalar.Clear(); // baska dukkanda o marka olmayabilir
+        FiltreDegisti();
     }
 
     private void KategoriSec(string? kategori)
     {
         _kategori = kategori;
-        Yukle();
+        FiltreDegisti();
+    }
+
+    private void MarkaDegistir(string marka)
+    {
+        if (!_markalar.Remove(marka))
+            _markalar.Add(marka);
+        FiltreDegisti();
+    }
+
+    private void FiyatSec(decimal? enAz, decimal? enCok)
+    {
+        (_enAz, _enCok) = _enAz == enAz && _enCok == enCok ? (null, null) : (enAz, enCok);
+        FiltreDegisti();
+    }
+
+    private void StoktaKaldir()
+    {
+        _yalnizStokta = false;
+        FiltreDegisti();
+    }
+
+    private void AramayiTemizle()
+    {
+        _arama = "";
+        FiltreDegisti();
+    }
+
+    private void Temizle()
+    {
+        (_arama, _kategori, _enAz, _enCok, _yalnizStokta) = ("", null, null, null, false);
+        _markalar.Clear();
+        FiltreDegisti();
     }
 
     // [KH-11a] Sepete ekle: sepetteki adet stoktan fazla olamaz.
-    private void SepeteEkle(KatalogUrunu u)
+    private async Task SepeteEkle(KatalogUrunu u)
     {
         if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, 1, u.Stok, u.DukkanAdi)))
         {
-            Bilgi = $"'{u.Marka} {u.Ad}' ({u.DukkanAdi}) sepete eklendi. Sepette {Sepet.UrunSayisi} ürün var.";
+            _bildirim = $"'{u.Marka} {u.Ad}' sepete eklendi. Sepette {Sepet.UrunSayisi} ürün var.";
             Kabuk.Yenile();
+            // Bildirim birkac saniye sonra kendiliginden kaybolur (arada yeni bildirim geldiyse o kalir).
+            var no = ++_bildirimNo;
+            await Task.Delay(3000);
+            if (no == _bildirimNo)
+                _bildirim = null;
         }
+    }
+
+    // Detay metninden "Marka Ad" kismi atilir; geriye teknik ozellikler kalir.
+    private static string Ozellik(KatalogUrunu u)
+    {
+        var bas = $"{u.Marka} {u.Ad}".Trim();
+        var detay = u.Detay.StartsWith(bas) ? u.Detay[bas.Length..].TrimStart(' ', '-') : u.Detay;
+        return detay.Length == 0 ? u.Kategori : detay;
     }
 
     private static string Simge(string kategori) => kategori switch
@@ -105,19 +339,5 @@
         Kategoriler.Kilif => "🛡️",
         Kategoriler.SarjAleti => "🔌",
         _ => "🎧",
-    };
-
-    private static string StokMetni(KatalogUrunu u) => u.Stok switch
-    {
-        0 => "Tükendi",
-        <= 3 => $"Son {u.Stok} ürün",
-        _ => "Stokta",
-    };
-
-    private static string StokSinifi(KatalogUrunu u) => u.Stok switch
-    {
-        0 => "kirmizi",
-        <= 3 => "turuncu",
-        _ => "yesil",
     };
 }

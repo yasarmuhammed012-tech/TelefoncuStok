@@ -33,6 +33,9 @@ internal static class Arayuz
         _ => "Müşteri",
     };
 
+    // Yuzde: "%12,5"
+    public static string Oran(decimal yuzde) => "%" + yuzde.ToString("0.0", Turkce);
+
     public static string Para(decimal tutar) => tutar.ToString("N2", Turkce) + " ₺";
 
     // Tarihler veritabaninda UTC tutulur, ekranda yerel saat gosterilir.

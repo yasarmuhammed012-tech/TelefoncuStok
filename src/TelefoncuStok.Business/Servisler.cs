@@ -27,7 +27,7 @@ public sealed class Servisler
         Kimlik = new KimlikServisi(new KullaniciDeposu(db), dukkanDeposu, Oturum);
         Urunler = new UrunServisi(urunDeposu, dukkanDeposu, Oturum);
         Satis = new SatisServisi(urunDeposu, satisDeposu, Urunler, Oturum, saat);
-        Rapor = new RaporServisi(urunDeposu, satisDeposu, Oturum, saat);
+        Rapor = new RaporServisi(urunDeposu, satisDeposu, Urunler, Oturum, saat);
         Siparis = new SiparisServisi(new SiparisDeposu(db), urunDeposu, satisDeposu, dukkanDeposu, Urunler, Oturum, saat);
     }
 

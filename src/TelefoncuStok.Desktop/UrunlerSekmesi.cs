@@ -11,7 +11,16 @@ public sealed class UrunlerSekmesi : UserControl
     private readonly Servisler _s;
     private readonly DataGridView _tablo = Tema.Tablo();
     private readonly TextBox _arama = new() { PlaceholderText = "Ad, marka veya uyumlu model", Width = 280 };
-    private readonly ComboBox _kategori = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
+    private readonly ComboBox _kategori = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
+    private readonly ComboBox _stok = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 140 };
+    private readonly ComboBox _siralama = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
+
+    // [KH-14b] Stok durumu ve siralama secenekleri (ekranda gorunen ad, is katmanindaki deger)
+    private static readonly (string Ad, StokDurumu Deger)[] StokSecenekleri =
+        [("Tüm stoklar", StokDurumu.Tumu), ("Stokta olanlar", StokDurumu.Stokta), ("Kritik stok", StokDurumu.Kritik), ("Tükenenler", StokDurumu.Tukendi)];
+    private static readonly (string Ad, UrunSiralama Deger)[] SiralamaSecenekleri =
+        [("Kategori ve ad", UrunSiralama.Ad), ("En çok satan", UrunSiralama.EnCokSatan), ("Kâr % (yüksekten)", UrunSiralama.KarYuzdesiYuksek),
+         ("Kâr % (düşükten)", UrunSiralama.KarYuzdesiDusuk), ("Fiyat (yüksekten)", UrunSiralama.FiyatAzalan), ("Stok (azdan)", UrunSiralama.StokAz)];
     private readonly Label _durum = Tema.Etiket("", Tema.KucukKalin, Tema.SolukMetin);
 
     public UrunlerSekmesi(Servisler servisler)
@@ -22,24 +31,36 @@ public sealed class UrunlerSekmesi : UserControl
         Tema.Sutun(_tablo, "no", "No", 32, sayi: true);
         Tema.Sutun(_tablo, "kategori", "Kategori", 70);
         Tema.Sutun(_tablo, "urun", "Ürün", 280);
-        Tema.Sutun(_tablo, "alis", "Alış", 75, sayi: true);
+        Tema.Sutun(_tablo, "alis", "Geliş fiyatı", 75, sayi: true);
         Tema.Sutun(_tablo, "satis", "Satış", 75, sayi: true);
+        Tema.Sutun(_tablo, "birimKar", "Birim kâr", 70, sayi: true);
+        Tema.Sutun(_tablo, "karYuzde", "Kâr %", 50, sayi: true);
+        Tema.Sutun(_tablo, "satilan", "30 günde satılan", 60, sayi: true);
         Tema.Sutun(_tablo, "stok", "Stok", 45, sayi: true);
         Tema.Sutun(_tablo, "kritik", "Kritik sev.", 55, sayi: true);
-        _tablo.Columns["alis"]!.Visible = yonetici; // satici alis fiyatini gormez
 
         _kategori.Items.Add(TumKategoriler);
         foreach (var k in Kategoriler.Tumu)
             _kategori.Items.Add(k);
         _kategori.SelectedIndex = 0;
+        foreach (var (ad, _) in StokSecenekleri)
+            _stok.Items.Add(ad);
+        _stok.SelectedIndex = 0;
+        foreach (var (ad, _) in SiralamaSecenekleri)
+            _siralama.Items.Add(ad);
+        _siralama.SelectedIndex = 0;
 
         // [KH-03] Her harf yazildiginda ve kategori degistiginde liste yenilenir.
         _arama.TextChanged += (_, _) => Yenile();
         _kategori.SelectedIndexChanged += (_, _) => Yenile();
+        _stok.SelectedIndexChanged += (_, _) => Yenile();
+        _siralama.SelectedIndexChanged += (_, _) => Yenile();
 
         var filtre = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 46, WrapContents = false };
         filtre.Controls.Add(_arama);
         filtre.Controls.Add(_kategori);
+        filtre.Controls.Add(_stok);
+        filtre.Controls.Add(_siralama);
         if (yonetici)
         {
             var yeni = Tema.BirincilDugme("+ Yeni ürün");
@@ -70,7 +91,7 @@ public sealed class UrunlerSekmesi : UserControl
         Controls.Add(_durum);
         Controls.Add(filtre);
         Controls.Add(Tema.SayfaBasligi("Ürünler",
-            yonetici ? "Stoktaki telefon ve aksesuarlar. Çift tıklayarak düzenleyebilirsiniz." : "Stoktaki telefon ve aksesuarlar."));
+            "Geliş fiyatı, kâr yüzdesi ve son 30 günün satışları." + (yonetici ? " Çift tıklayarak düzenleyebilirsiniz." : "")));
         kart.BringToFront();
     }
 
@@ -80,14 +101,21 @@ public sealed class UrunlerSekmesi : UserControl
         var kategori = _kategori.SelectedIndex > 0 ? (string)_kategori.SelectedItem! : null;
         Arayuz.Dene(() =>
         {
-            var urunler = _s.Urunler.Listele(_arama.Text, kategori); // [KH-03a]
+            // [KH-03a / KH-14c] Filtreye uyan urunler, kar yuzdesi ve son 30 gunun satisiyla
+            var filtre = new UrunFiltresi(_arama.Text, kategori, Stok: StokSecenekleri[_stok.SelectedIndex].Deger,
+                Siralama: SiralamaSecenekleri[_siralama.SelectedIndex].Deger);
+            var liste = _s.Rapor.UrunPerformanslari(filtre);
+            var urunler = liste.Select(p => p.Urun).ToList();
             _tablo.Rows.Clear();
-            foreach (var u in urunler)
+            foreach (var p in liste)
             {
+                var u = p.Urun;
                 var i = _tablo.Rows.Add(u.Id, u.Kategori, u.DetayBilgisi(), Arayuz.Para(u.AlisFiyati),
-                    Arayuz.Para(u.SatisFiyati), u.StokAdedi, u.KritikStok);
+                    Arayuz.Para(u.SatisFiyati), Arayuz.Para(u.BirimKar), Arayuz.Oran(u.KarYuzdesi),
+                    p.SatilanAdet > 0 ? p.SatilanAdet.ToString() : "–", u.StokAdedi, u.KritikStok);
                 var satir = _tablo.Rows[i];
                 satir.Tag = u;
+                satir.Cells["karYuzde"].Style.ForeColor = u.KarYuzdesi < 10 ? Tema.Hata : u.KarYuzdesi < 25 ? Tema.Uyari : Tema.Basari;
                 if (u.KritikMi) // [KH-08f]
                 {
                     satir.DefaultCellStyle.BackColor = Tema.KritikZemin;
@@ -96,9 +124,12 @@ public sealed class UrunlerSekmesi : UserControl
             }
 
             var kritik = _s.Urunler.KritikStoktakiler();
+            var enCokSatan = liste.Where(p => p.SatilanAdet > 0).MaxBy(p => p.SatilanAdet);
+            var ozet = $"{urunler.Count} ürün · ortalama kâr {Arayuz.Oran(liste.Count == 0 ? 0 : liste.Average(p => p.KarYuzdesi))}"
+                + (enCokSatan is null ? "" : $" · en çok satan: {enCokSatan.Urun.Ad} ({enCokSatan.SatilanAdet} adet)") + ". ";
             _durum.Text = kritik.Count == 0
-                ? $"{urunler.Count} ürün listelendi. Kritik stokta ürün yok."
-                : $"{urunler.Count} ürün listelendi. Kritik stokta {kritik.Count} ürün var: "
+                ? ozet + "Kritik stokta ürün yok."
+                : ozet + $"Kritik stokta {kritik.Count} ürün var: "
                   + string.Join(", ", kritik.Take(4).Select(k => $"{k.Ad} ({k.StokAdedi})")) + (kritik.Count > 4 ? " …" : "");
             _durum.ForeColor = kritik.Count == 0 ? Tema.Basari : Tema.Hata;
         });

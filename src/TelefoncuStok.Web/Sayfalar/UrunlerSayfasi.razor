@@ -1,25 +1,99 @@
 @inherits SayfaTabani
 
-<SayfaBasligi Baslik="Ürünler" Aciklama="Stoktaki telefon ve aksesuarlar. Kırmızı satırlar kritik stok seviyesindedir." />
+<SayfaBasligi Baslik="Ürünler" Aciklama="Stok, geliş fiyatı, kâr yüzdesi ve son 30 günün satışları. Kırmızı satırlar kritik stok seviyesindedir." />
 
-<div class="filtre">
-    <label>Ara <input @bind="_arama" @bind:event="oninput" @bind:after="Listele" placeholder="Ad, marka veya uyumlu model" /></label>
-    <label>
-        Kategori
-        <select @bind="_kategori" @bind:after="Listele">
-            <option value="">Tümü</option>
-            @foreach (var k in Kategoriler.Tumu)
-            {
-                <option value="@k">@k</option>
-            }
-        </select>
-    </label>
-    <span class="soluk">@_urunler.Count ürün</span>
-    @if (Yonetici)
-    {
-        <button class="birincil sag" @onclick="YeniAc">+ Yeni ürün</button>
-    }
+@* [KH-14b] Gelismis filtre: arama, kategori, marka, stok durumu, fiyat araligi ve siralama *@
+<div class="kart filtre-kart">
+    <div class="filtre">
+        <label class="genis-alan">Ara <input @bind="_arama" @bind:event="oninput" @bind:after="Listele" placeholder="Ad, marka veya uyumlu model" /></label>
+        <label>
+            Kategori
+            <select @bind="_kategori" @bind:after="Listele">
+                <option value="">Tümü</option>
+                @foreach (var k in Kategoriler.Tumu)
+                {
+                    <option value="@k">@k</option>
+                }
+            </select>
+        </label>
+        <label>
+            Marka
+            <select @bind="_marka" @bind:after="Listele">
+                <option value="">Tümü</option>
+                @foreach (var m in _markalar)
+                {
+                    <option value="@m">@m</option>
+                }
+            </select>
+        </label>
+        <label>
+            Stok durumu
+            <select @bind="_stok" @bind:after="Listele">
+                <option value="@StokDurumu.Tumu">Tümü</option>
+                <option value="@StokDurumu.Stokta">Stokta olanlar</option>
+                <option value="@StokDurumu.Kritik">Kritik stok</option>
+                <option value="@StokDurumu.Tukendi">Tükenenler</option>
+            </select>
+        </label>
+        <label class="dar-alan">En az ₺ <input type="number" min="0" @bind="_enAz" @bind:after="Listele" /></label>
+        <label class="dar-alan">En çok ₺ <input type="number" min="0" @bind="_enCok" @bind:after="Listele" /></label>
+        <label>
+            Sırala
+            <select @bind="_siralama" @bind:after="Listele">
+                <option value="@UrunSiralama.Ad">Kategori ve ad</option>
+                <option value="@UrunSiralama.EnCokSatan">En çok satan</option>
+                <option value="@UrunSiralama.KarYuzdesiYuksek">Kâr % (yüksekten)</option>
+                <option value="@UrunSiralama.KarYuzdesiDusuk">Kâr % (düşükten)</option>
+                <option value="@UrunSiralama.FiyatAzalan">Fiyat (yüksekten)</option>
+                <option value="@UrunSiralama.FiyatArtan">Fiyat (düşükten)</option>
+                <option value="@UrunSiralama.StokAz">Stok (azdan)</option>
+            </select>
+        </label>
+    </div>
+    <div class="filtre-alt">
+        <span class="soluk">@_liste.Count ürün</span>
+        <button class="baglanti" @onclick="Temizle">Filtreleri temizle</button>
+        @if (Yonetici)
+        {
+            <button class="birincil sag" @onclick="YeniAc">+ Yeni ürün</button>
+        }
+    </div>
 </div>
+
+@* [KH-14d] Ozet: kar yuzdesi, son 30 gunun satislari, en cok satanlar ve en karli urunler (filtreye gore) *@
+@if (_liste.Count > 0)
+{
+    <div class="ozet-kartlari dortlu">
+        <div class="kart ozet-kart"><span>Ortalama kâr</span><b>@Arayuz.Oran(OrtalamaKar)</b><small>satış fiyatı üzerinden</small></div>
+        <div class="kart ozet-kart"><span>Son 30 günde satılan</span><b>@_liste.Sum(p => p.SatilanAdet) adet</b><small>@Arayuz.Para(_liste.Sum(p => p.Ciro)) ciro</small></div>
+        <div class="kart ozet-kart"><span>Son 30 günün kârı</span><b>@Arayuz.Para(_liste.Sum(p => p.Kar))</b><small>@_liste.Count(p => p.SatilanAdet > 0) üründen</small></div>
+        <div class="kart ozet-kart"><span>Stoktaki malın geliş değeri</span><b>@Arayuz.Para(_liste.Sum(p => p.Urun.StokDegeri))</b><small>@_liste.Sum(p => p.Urun.StokAdedi) adet</small></div>
+    </div>
+    <div class="liste-kartlari">
+        <div class="kart">
+            <h3>🏆 En çok satanlar <small class="soluk">son 30 gün</small></h3>
+            <ol class="sirali-liste">
+                @foreach (var p in _liste.Where(p => p.SatilanAdet > 0).OrderByDescending(p => p.SatilanAdet).ThenByDescending(p => p.Ciro).Take(5))
+                {
+                    <li><span>@p.Urun.DetayBilgisi()</span><b>@p.SatilanAdet adet</b></li>
+                }
+                @if (!_liste.Any(p => p.SatilanAdet > 0))
+                {
+                    <li class="soluk">Bu filtrede son 30 günde satış yok.</li>
+                }
+            </ol>
+        </div>
+        <div class="kart">
+            <h3>💰 En yüksek kâr yüzdesi</h3>
+            <ol class="sirali-liste">
+                @foreach (var p in _liste.OrderByDescending(p => p.KarYuzdesi).Take(5))
+                {
+                    <li><span>@p.Urun.DetayBilgisi()</span><b>@Arayuz.Oran(p.KarYuzdesi) · @Arayuz.Para(p.Urun.BirimKar)</b></li>
+                }
+            </ol>
+        </div>
+    </div>
+}
 
 <Uyari Hata="@Hata" Bilgi="@Bilgi" />
 
@@ -90,21 +164,33 @@
     <table>
         <thead>
             <tr>
-                <th>No</th><th>Kategori</th><th>Ürün</th>
-                @if (Yonetici) { <th class="sayi">Alış</th> }
-                <th class="sayi">Satış</th><th class="sayi">Stok</th><th class="sayi">Kritik sev.</th>
+                <th>No</th><th>Ürün</th>
+                <th class="sayi" title="Ürünün dükkana geliş (alış) fiyatı">Geliş fiyatı</th>
+                <th class="sayi">Satış</th>
+                <th class="sayi" title="Bir adet satıldığında kalan kâr">Birim kâr</th>
+                <th title="Satış fiyatının yüzde kaçı kâr olarak kalıyor">Kâr %</th>
+                <th class="sayi" title="Son 30 günde satılan adet">30 günde satılan</th>
+                <th class="sayi">Stok</th><th class="sayi">Kritik sev.</th>
                 @if (Yonetici) { <th></th> }
             </tr>
         </thead>
         <tbody>
-            @foreach (var u in _urunler)
+            @foreach (var p in _liste)
             {
+                var u = p.Urun;
                 <tr class="@(u.KritikMi ? "kritik" : null)">
                     <td>@u.Id</td>
-                    <td>@u.Kategori</td>
-                    <td>@u.DetayBilgisi()</td>
-                    @if (Yonetici) { <td class="sayi">@Arayuz.Para(u.AlisFiyati)</td> }
+                    <td><small class="soluk">@u.Kategori</small><br />@u.DetayBilgisi()</td>
+                    <td class="sayi">@Arayuz.Para(u.AlisFiyati)</td>
                     <td class="sayi">@Arayuz.Para(u.SatisFiyati)</td>
+                    <td class="sayi">@Arayuz.Para(u.BirimKar)</td>
+                    <td>
+                        <div class="kar-cubugu" title="@Arayuz.Oran(u.KarYuzdesi)">
+                            <span style="@CubukGenisligi(u.KarYuzdesi)" class="@KarSinifi(u.KarYuzdesi)"></span>
+                        </div>
+                        <b class="kar-yazisi @KarSinifi(u.KarYuzdesi)">@Arayuz.Oran(u.KarYuzdesi)</b>
+                    </td>
+                    <td class="sayi">@(p.SatilanAdet > 0 ? p.SatilanAdet.ToString() : "–")</td>
                     <td class="sayi"><b>@u.StokAdedi</b></td>
                     <td class="sayi">@u.KritikStok</td>
                     @if (Yonetici)
@@ -131,9 +217,15 @@
 </div>
 
 @code {
-    private List<Urun> _urunler = [];
+    private List<UrunPerformansi> _liste = [];
+    private List<string> _markalar = [];
     private string _arama = "";
     private string _kategori = "";
+    private string _marka = "";
+    private StokDurumu _stok = StokDurumu.Tumu;
+    private decimal? _enAz;
+    private decimal? _enCok;
+    private UrunSiralama _siralama = UrunSiralama.Ad;
     private UrunTaslagi? _taslak;
     private Urun? _stokGirisi;
     private int _gelenAdet = 1;
@@ -143,9 +235,34 @@
 
     protected override void Yukle() => Listele();
 
-    // [KH-02a / KH-03a]
-    private void Listele() =>
-        Dene(() => _urunler = S.Urunler.Listele(_arama, _kategori.Length == 0 ? null : _kategori));
+    // [KH-02a / KH-03a / KH-14b] Filtreye uyan urunler; her biri icin son 30 gunun satisi ve kar yuzdesi.
+    private void Listele() => Dene(() =>
+    {
+        _markalar = S.Urunler.Markalar();
+        _liste = S.Rapor.UrunPerformanslari(new UrunFiltresi(
+            _arama, Bos(_kategori), Bos(_marka), _stok, _enAz, _enCok, _siralama));
+    });
+
+    private void Temizle()
+    {
+        (_arama, _kategori, _marka, _stok, _enAz, _enCok, _siralama) = ("", "", "", StokDurumu.Tumu, null, null, UrunSiralama.Ad);
+        Listele();
+    }
+
+    private static string? Bos(string deger) => deger.Length == 0 ? null : deger;
+
+    private decimal OrtalamaKar => _liste.Count == 0 ? 0 : _liste.Average(p => p.KarYuzdesi);
+
+    private static string CubukGenisligi(decimal yuzde) =>
+        $"width:{Math.Clamp(yuzde, 0, 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}%";
+
+    // Kar yuzdesi rengi: %10 alti dusuk, %25 ve ustu iyi.
+    private static string KarSinifi(decimal yuzde) => yuzde switch
+    {
+        < 10 => "kar-dusuk",
+        < 25 => "kar-orta",
+        _ => "kar-iyi",
+    };
 
     private void YeniAc()
     {

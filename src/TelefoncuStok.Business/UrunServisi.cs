@@ -32,6 +32,26 @@ public sealed class UrunServisi(UrunDeposu depo, DukkanDeposu dukkanlar, OturumY
     public List<Urun> Listele(string? arama = null, string? kategori = null) =>
         Filtrele(depo.Dukkanin(oturum.CalisanDukkani()), arama, kategori);
 
+    // [KH-14b] Gelismis filtre (calisan): marka, stok durumu ve fiyat araligi da secilebilir.
+    public List<Urun> Listele(UrunFiltresi filtre)
+    {
+        var liste = Filtrele(depo.Dukkanin(oturum.CalisanDukkani()), filtre.Arama, filtre.Kategori);
+        return liste
+            .Where(u => string.IsNullOrEmpty(filtre.Marka) || string.Equals(u.Marka, filtre.Marka, StringComparison.CurrentCultureIgnoreCase))
+            .Where(u => filtre.Stok switch
+            {
+                StokDurumu.Stokta => u.StokAdedi > 0,
+                StokDurumu.Kritik => u.KritikMi,
+                StokDurumu.Tukendi => u.StokAdedi == 0,
+                _ => true,
+            })
+            .Where(u => FiyatAraliginda(u.SatisFiyati, filtre.EnAzFiyat, filtre.EnCokFiyat))
+            .ToList();
+    }
+
+    // Calisanin dukkanindaki markalar (filtre listesi icin).
+    public List<string> Markalar() => MarkaListesi(depo.Dukkanin(oturum.CalisanDukkani()).Select(u => u.Marka));
+
     // [KH-12a] Pazaryerindeki dukkanlar (vitrinde dukkan filtresi icin).
     public List<Dukkan> Dukkanlar() => dukkanlar.Listele().OrderBy(d => d.Id).ToList();
 
@@ -46,6 +66,32 @@ public sealed class UrunServisi(UrunDeposu depo, DukkanDeposu dukkanlar, OturumY
                 u.DukkanId, adlar.GetValueOrDefault(u.DukkanId, ""), u.Gorsel))
             .ToList();
     }
+
+    // [KH-15a] Vitrin filtresi: marka, fiyat araligi, yalnizca stokta olanlar ve siralama.
+    public List<KatalogUrunu> Katalog(KatalogFiltresi filtre)
+    {
+        var liste = Katalog(filtre.Arama, filtre.Kategori, filtre.DukkanId)
+            .Where(u => filtre.Markalar is not { Count: > 0 } || filtre.Markalar.Contains(u.Marka))
+            .Where(u => FiyatAraliginda(u.Fiyat, filtre.EnAzFiyat, filtre.EnCokFiyat))
+            .Where(u => !filtre.YalnizStokta || u.StoktaVar);
+        return (filtre.Siralama switch
+        {
+            KatalogSiralama.FiyatArtan => liste.OrderBy(u => u.Fiyat),
+            KatalogSiralama.FiyatAzalan => liste.OrderByDescending(u => u.Fiyat),
+            KatalogSiralama.AdAZ => liste.OrderBy(u => $"{u.Marka} {u.Ad}", StringComparer.Create(Turkce, true)),
+            // Onerilen: stokta olanlar once, sonra kategori ve ad sirasi (Filtrele'nin sirasi korunur)
+            _ => liste.OrderBy(u => u.StoktaVar ? 0 : 1),
+        }).ToList();
+    }
+
+    // Vitrindeki markalar.
+    public List<string> KatalogMarkalari() => MarkaListesi(depo.Listele().Select(u => u.Marka));
+
+    private static List<string> MarkaListesi(IEnumerable<string> markalar) =>
+        markalar.Where(m => m.Length > 0).Distinct().Order(StringComparer.Create(Turkce, true)).ToList();
+
+    private static bool FiyatAraliginda(decimal fiyat, decimal? enAz, decimal? enCok) =>
+        (enAz is null || fiyat >= enAz) && (enCok is null || fiyat <= enCok);
 
     private static List<Urun> Filtrele(List<Urun> urunler, string? arama, string? kategori)
     {
