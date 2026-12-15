@@ -1,0 +1,54 @@
+{
+  // Terminal > Run Task... (Ctrl+Shift+P > "Tasks: Run Task") ile calistirilir.
+  // Ctrl+Shift+B: derle.  Testler: "test" gorevi.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "derle",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["build", "${workspaceFolder}/TelefoncuStok.slnx", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "test",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["test", "${workspaceFolder}/tests/TelefoncuStok.Tests"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "masaustu: derle",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["build", "${workspaceFolder}/src/TelefoncuStok.Desktop", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "masaustu: calistir",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["run", "--project", "${workspaceFolder}/src/TelefoncuStok.Desktop"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "web: calistir (tarayicida acar)",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["watch", "run", "--project", "${workspaceFolder}/src/TelefoncuStok.Web", "--launch-profile", "http"],
+      "isBackground": true,
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "migration ekle",
+      "type": "shell",
+      "command": "dotnet tool restore; dotnet ef migrations add ${input:migrationAdi} --project src/TelefoncuStok.Data",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    { "id": "migrationAdi", "type": "promptString", "description": "Migration adı (örn. Hafta5Iade)" }
+  ]
+}

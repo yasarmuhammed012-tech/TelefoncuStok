@@ -1,0 +1,141 @@
+@inherits SayfaTabani
+
+<SayfaBasligi Baslik="Raporlar" Aciklama="Seçilen tarih aralığındaki satışlar ve güncel stok durumu." />
+
+<div class="filtre">
+    <label>Başlangıç <input type="date" @bind="_bas" /></label>
+    <label>Bitiş <input type="date" @bind="_bit" /></label>
+    <button class="birincil" @onclick="Hesapla">Göster</button>
+    <button class="ikincil" @onclick="() => Aralik(0)">Bugün</button>
+    <button class="ikincil" @onclick="() => Aralik(13)">Son 14 gün</button>
+    <button class="ikincil" @onclick="() => Aralik(29)">Son 30 gün</button>
+</div>
+
+<Uyari Hata="@Hata" />
+
+@if (_ozet is not null)
+{
+    <div class="ozet-kartlari">
+        <div class="kart"><span>Ciro</span><b>@Arayuz.Para(_ozet.Ciro)</b></div>
+        <div class="kart"><span>Kâr</span><b>@Arayuz.Para(_ozet.Kar)</b></div>
+        <div class="kart"><span>Satış / adet</span><b>@_ozet.SatisSayisi / @_ozet.SatilanAdet</b></div>
+        <div class="kart"><span>Stok değeri (alış)</span><b>@Arayuz.Para(_ozet.StokDegeri)</b></div>
+        <div class="kart"><span>Kritik ürün</span><b class="@(_ozet.KritikUrunSayisi > 0 ? "kirmizi" : "yesil")">@_ozet.KritikUrunSayisi</b></div>
+    </div>
+
+    <div class="izgara">
+        <div class="kart">
+            <h3>Günlük ciro</h3>
+            @{ var enBuyuk = _gunluk.Count == 0 ? 0 : _gunluk.Max(g => g.Ciro); }
+            <div class="cubuk-grafik">
+                @foreach (var g in _gunluk)
+                {
+                    <div class="sutun" title="@Arayuz.Gun(g.Gun): @Arayuz.Para(g.Ciro)">
+                        <div class="dolgu" style="height:@Arayuz.Yuzde(g.Ciro, enBuyuk)"></div>
+                        <span>@Arayuz.Gun(g.Gun)</span>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="kart">
+            <h3>Kategorilere göre ciro</h3>
+            @{ var kategoriEnBuyuk = _kategoriler.Count == 0 ? 0 : _kategoriler.Max(g => g.Ciro); }
+            @if (_kategoriler.Count == 0)
+            {
+                <div class="bos">Bu aralıkta satış yok.</div>
+            }
+            @foreach (var g in _kategoriler)
+            {
+                <div class="ozet-satir">
+                    <div class="ozet-ust"><span>@g.Ad (@g.Adet adet)</span><b>@Arayuz.Para(g.Ciro)</b></div>
+                    <div class="cubuk"><div style="width:@Arayuz.Yuzde(g.Ciro, kategoriEnBuyuk)"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="sekmeler">
+        @foreach (var (ad, sekme) in new[] { ("Satışlar", 0), ("En çok satanlar", 1), ("Kritik stok", 2) })
+        {
+            <button class="@(_sekme == sekme ? "secili" : null)" @onclick="() => _sekme = sekme">@ad</button>
+        }
+    </div>
+
+    <div class="kart tablo-kart">
+        @switch (_sekme)
+        {
+            case 0:
+                <table>
+                    <thead><tr><th>Tarih</th><th>Ürün</th><th class="sayi">Adet</th><th class="sayi">Birim fiyat</th><th class="sayi">Toplam</th><th class="sayi">Kâr</th><th>Satan</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in _satislar)
+                        {
+                            <tr>
+                                <td>@Arayuz.Tarih(s.Tarih)</td><td>@s.UrunAdi</td><td class="sayi">@s.Adet</td>
+                                <td class="sayi">@Arayuz.Para(s.BirimFiyat)</td><td class="sayi">@Arayuz.Para(s.Toplam)</td>
+                                <td class="sayi">@Arayuz.Para(s.Kar)</td><td>@s.SaticiAdi</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                break;
+            case 1:
+                <table>
+                    <thead><tr><th>Ürün</th><th class="sayi">Satılan adet</th><th class="sayi">Ciro</th><th class="sayi">Kâr</th></tr></thead>
+                    <tbody>
+                        @foreach (var g in _enCok)
+                        {
+                            <tr><td>@g.Ad</td><td class="sayi">@g.Adet</td><td class="sayi">@Arayuz.Para(g.Ciro)</td><td class="sayi">@Arayuz.Para(g.Kar)</td></tr>
+                        }
+                    </tbody>
+                </table>
+                break;
+            default:
+                <table>
+                    <thead><tr><th>Kategori</th><th>Ürün</th><th class="sayi">Stok</th><th class="sayi">Kritik sev.</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach (var u in _kritik)
+                        {
+                            <tr class="kritik">
+                                <td>@u.Kategori</td><td>@u.DetayBilgisi()</td><td class="sayi">@u.StokAdedi</td><td class="sayi">@u.KritikStok</td>
+                                <td>@(u.StokAdedi == 0 ? "TÜKENDİ" : "Sipariş ver")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                break;
+        }
+    </div>
+}
+
+@code {
+    private DateOnly _bas;
+    private DateOnly _bit;
+    private int _sekme;
+    private RaporOzeti? _ozet;
+    private List<Satis> _satislar = [];
+    private List<SatisGrubu> _enCok = [];
+    private List<SatisGrubu> _kategoriler = [];
+    private List<GunlukCiro> _gunluk = [];
+    private List<Urun> _kritik = [];
+
+    protected override void OnInitialized() => Aralik(13);
+
+    private void Aralik(int gunGeri)
+    {
+        _bit = S.Rapor.Bugun();
+        _bas = _bit.AddDays(-gunGeri);
+        Hesapla();
+    }
+
+    // [KH-09b] -> RaporServisi [KH-09c]
+    private void Hesapla() => Dene(() =>
+    {
+        _ozet = S.Rapor.Ozet(_bas, _bit);
+        _satislar = S.Rapor.Satislar(_bas, _bit);
+        _enCok = S.Rapor.EnCokSatanlar(_bas, _bit);
+        _kategoriler = S.Rapor.KategoriBazli(_bas, _bit);
+        _gunluk = S.Rapor.Gunluk(_bas, _bit);
+        _kritik = S.Urunler.KritikStoktakiler();
+    });
+}

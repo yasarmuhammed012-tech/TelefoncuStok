@@ -1,0 +1,91 @@
+using System.Security.Cryptography;
+using TelefoncuStok.Data;
+using TelefoncuStok.Domain;
+
+namespace TelefoncuStok.Business;
+
+// Giris yapan kullanicinin bilgisi. Yetki kontrolleri arayuzde degil, servislerde bununla yapilir.
+public sealed class OturumYoneticisi
+{
+    public int KullaniciId { get; private set; }
+    public string AdSoyad { get; private set; } = "";
+    public Rol Rol { get; private set; }
+    public bool Acik => KullaniciId != 0;
+
+    public void Ac(int kullaniciId, string adSoyad, Rol rol)
+    {
+        KullaniciId = kullaniciId;
+        AdSoyad = adSoyad;
+        Rol = rol;
+    }
+
+    public void Kapat()
+    {
+        KullaniciId = 0;
+        AdSoyad = "";
+        Rol = Rol.Satici;
+    }
+
+    public void GirisGerekli()
+    {
+        if (!Acik)
+            throw new YetkisizErisimHatasi("Bu işlem için giriş yapmalısınız.");
+    }
+
+    public void YoneticiGerekli()
+    {
+        GirisGerekli();
+        if (Rol != Rol.Yonetici)
+            throw new YetkisizErisimHatasi("Bu işlemi yalnızca yönetici yapabilir.");
+    }
+}
+
+// Parola veritabaninda acik yazilmaz: PBKDF2 (SHA-256) ile tuzlanmis ozeti saklanir.
+public static class ParolaHasleyici
+{
+    // Web surumunde tarayici yavas oldugu icin dusurulur (yalnizca demo).
+    public static int Tekrar { get; set; } = 100_000;
+
+    public static string Hashle(string parola)
+    {
+        var tuz = RandomNumberGenerator.GetBytes(16);
+        var ozet = Rfc2898DeriveBytes.Pbkdf2(parola, tuz, Tekrar, HashAlgorithmName.SHA256, 32);
+        return $"{Tekrar}.{Convert.ToBase64String(tuz)}.{Convert.ToBase64String(ozet)}";
+    }
+
+    public static bool Dogrula(string parola, string kayitli)
+    {
+        var parcalar = kayitli.Split('.');
+        if (parcalar.Length != 3 || !int.TryParse(parcalar[0], out var tekrar))
+            return false;
+        var tuz = Convert.FromBase64String(parcalar[1]);
+        var beklenen = Convert.FromBase64String(parcalar[2]);
+        var ozet = Rfc2898DeriveBytes.Pbkdf2(parola, tuz, tekrar, HashAlgorithmName.SHA256, beklenen.Length);
+        return CryptographicOperations.FixedTimeEquals(ozet, beklenen);
+    }
+}
+
+// [KH-01d] Giris ve cikis.
+public sealed class KimlikServisi(KullaniciDeposu kullanicilar, OturumYoneticisi oturum)
+{
+    public const string HataliGiris = "E-posta veya parola hatalı.";
+
+    // Olmayan hesapta da parola ozeti hesaplanir; boylece yanit suresi bir e-postanin kayitli olup
+    // olmadigini ele vermez. Iki durumda da ayni mesaj verilir.
+    private static readonly Lazy<string> SahteOzet = new(() => ParolaHasleyici.Hashle("sahte-parola"));
+
+    public void GirisYap(string eposta, string parola)
+    {
+        if (string.IsNullOrWhiteSpace(eposta) || string.IsNullOrEmpty(parola))
+            throw new IsKuraliHatasi("E-posta ve parola girilmelidir.");
+
+        var kullanici = kullanicilar.EpostaIleBul(eposta.Trim().ToLowerInvariant());
+        var dogru = ParolaHasleyici.Dogrula(parola, kullanici?.ParolaHash ?? SahteOzet.Value);
+        if (kullanici is null || !dogru)
+            throw new IsKuraliHatasi(HataliGiris);
+
+        oturum.Ac(kullanici.Id, kullanici.AdSoyad, kullanici.Rol);
+    }
+
+    public void CikisYap() => oturum.Kapat();
+}

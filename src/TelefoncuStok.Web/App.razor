@@ -1,0 +1,86 @@
+@inject Servisler S
+
+<CascadingValue Value="this" IsFixed="true">
+    @if (!S.Oturum.Acik)
+    {
+        <div class="giris-zemin">
+            <div class="giris-kutu">
+                <section class="marka-panel">
+                    <div class="logo">▣</div>
+                    <h1>Telefoncu Stok</h1>
+                    <p>Telefon ve aksesuar dükkanı için stok ve satış takibi.</p>
+                    <ul>
+                        <li>Ürünleri ve stokları yönetin</li>
+                        <li>Satış yapın, stok kendiliğinden düşsün</li>
+                        <li>Kritik stok uyarısı ve raporlar</li>
+                    </ul>
+                </section>
+                <section class="form-panel">
+                    <GirisSayfasi GirisYapildi="GirisYapildi" />
+                </section>
+            </div>
+            <p class="demo-notu">@UygulamaSurumu.Metin · Web demosu: veriler yalnızca bu tarayıcı sekmesinde tutulur, sayfa yenilenince demo verilere döner.</p>
+        </div>
+    }
+    else
+    {
+        <div class="kabuk">
+            <aside class="kenar">
+                <div class="marka"><span class="logo kucuk">▣</span> Telefoncu Stok</div>
+                <div class="kullanici">
+                    <div class="avatar">@Arayuz.BasHarfler(S.Oturum.AdSoyad)</div>
+                    <div>
+                        <b>@S.Oturum.AdSoyad</b>
+                        <span>@Arayuz.RolAdi(S.Oturum.Rol)</span>
+                    </div>
+                </div>
+                <nav>
+                    @foreach (var (ad, sayfa) in Menu())
+                    {
+                        <button class="@(sayfa == _sayfa ? "secili" : null)" @onclick="() => _sayfa = sayfa">
+                            @ad
+                            @if (sayfa == Sayfa.Urunler && KritikSayisi > 0)
+                            {
+                                <span class="rozet" title="Kritik stoktaki ürün sayısı">@KritikSayisi</span>
+                            }
+                        </button>
+                    }
+                </nav>
+                <button class="cikis" @onclick="CikisYap">Çıkış yap</button>
+                <span class="surum">@UygulamaSurumu.Metin</span>
+            </aside>
+            <main class="icerik">
+                @switch (_sayfa)
+                {
+                    case Sayfa.Urunler: <UrunlerSayfasi />; break;
+                    case Sayfa.Satis: <SatisSayfasi />; break;
+                    case Sayfa.Raporlar: <RaporlarSayfasi />; break;
+                }
+            </main>
+        </div>
+    }
+</CascadingValue>
+
+@code {
+    public enum Sayfa { Urunler, Satis, Raporlar }
+
+    private Sayfa _sayfa = Sayfa.Urunler;
+
+    private int KritikSayisi => S.Oturum.Acik ? S.Urunler.KritikStoktakiler().Count : 0;
+
+    // Rol kontrolu is katmanindadir; menu yalnizca kullaniciya uygun sayfalari gosterir.
+    private IEnumerable<(string, Sayfa)> Menu()
+    {
+        yield return ("Ürünler", Sayfa.Urunler);
+        yield return ("Satış", Sayfa.Satis);
+        if (S.Oturum.Rol == Rol.Yonetici)
+            yield return ("Raporlar", Sayfa.Raporlar);
+    }
+
+    // Sayfalar stok degistirince menudeki kritik stok rozeti guncellensin.
+    public void Yenile() => StateHasChanged();
+
+    private void GirisYapildi() => _sayfa = Sayfa.Urunler;
+
+    private void CikisYap() => S.Kimlik.CikisYap();
+}

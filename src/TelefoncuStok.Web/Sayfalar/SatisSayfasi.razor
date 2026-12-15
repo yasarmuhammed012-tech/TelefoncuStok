@@ -1,0 +1,116 @@
+@inherits SayfaTabani
+
+<SayfaBasligi Baslik="Satış" Aciklama="Satılan adet stoktan kendiliğinden düşer. Stoktan fazlası satılamaz." />
+
+<div class="izgara">
+    <div class="kart">
+        <h3>Yeni satış</h3>
+        @if (_stoktakiler.Count == 0)
+        {
+            <div class="bos">Stokta satılabilecek ürün yok.</div>
+        }
+        else
+        {
+            <label>
+                Ürün
+                <select @bind="_urunId" @bind:after="UrunSecildi">
+                    @foreach (var u in _stoktakiler)
+                    {
+                        <option value="@u.Id">@u.DetayBilgisi() — stok @u.StokAdedi</option>
+                    }
+                </select>
+            </label>
+            @if (Secili is { } s)
+            {
+                <p class="kucuk @(s.KritikMi ? "durum red" : "soluk")">Stok: @s.StokAdedi adet (kritik seviye: @s.KritikStok)</p>
+            }
+            <div class="ikili">
+                <label>Adet <input type="number" min="1" max="@(Secili?.StokAdedi ?? 1)" @bind="_adet" @bind:event="oninput" /></label>
+                <label>Birim fiyat (₺) <input type="number" min="0" step="0.01" @bind="_fiyat" @bind:event="oninput" /></label>
+            </div>
+            <p class="soluk kucuk">İndirim için birim fiyatı değiştirebilirsiniz. Alış fiyatının altına yalnızca yönetici inebilir.</p>
+            <div class="toplam">@Arayuz.Para(_adet * _fiyat)</div>
+            <Uyari Hata="@Hata" Bilgi="@Bilgi" />
+            @if (_kritikUyari is not null)
+            {
+                <div class="uyari dikkat" role="alert">@_kritikUyari</div>
+            }
+            <button class="birincil genis" @onclick="SatisYap">Satışı tamamla</button>
+        }
+    </div>
+
+    <div>
+        <h2 class="bolum ust-bosluksuz">Son satışlar</h2>
+        <div class="kart tablo-kart">
+            <table>
+                <thead><tr><th>Tarih</th><th>Ürün</th><th class="sayi">Adet</th><th class="sayi">Toplam</th><th>Satan</th></tr></thead>
+                <tbody>
+                    @foreach (var s in _sonSatislar)
+                    {
+                        <tr>
+                            <td>@Arayuz.Tarih(s.Tarih)</td>
+                            <td>@s.UrunAdi</td>
+                            <td class="sayi">@s.Adet</td>
+                            <td class="sayi">@Arayuz.Para(s.Toplam)</td>
+                            <td>@s.SaticiAdi</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Urun> _stoktakiler = [];
+    private List<Satis> _sonSatislar = [];
+    private int _urunId;
+    private int _adet = 1;
+    private decimal _fiyat;
+    private string? _kritikUyari;
+
+    private Urun? Secili => _stoktakiler.FirstOrDefault(u => u.Id == _urunId);
+
+    protected override void OnInitialized() => Yenile();
+
+    private void Yenile()
+    {
+        Dene(() =>
+        {
+            _stoktakiler = S.Urunler.Listele().Where(u => u.StokAdedi > 0).ToList();
+            _sonSatislar = S.Satis.SonSatislar();
+        });
+        if (Secili is null && _stoktakiler.Count > 0)
+            _urunId = _stoktakiler[0].Id;
+        UrunSecildi();
+    }
+
+    private void UrunSecildi()
+    {
+        _adet = 1;
+        _fiyat = Secili?.SatisFiyati ?? 0;
+    }
+
+    // [KH-07a] -> SatisServisi.SatisYap [KH-07b]
+    private void SatisYap()
+    {
+        if (Secili is not { } urun)
+            return;
+        _kritikUyari = null;
+        decimal? ozelFiyat = _fiyat != urun.SatisFiyati ? _fiyat : null;
+        Satis? satis = null;
+        if (!Dene(() => satis = S.Satis.SatisYap(urun.Id, _adet, ozelFiyat)))
+            return;
+
+        Yenile();
+        Bilgi = $"Satış tamamlandı: {satis!.Adet} adet {satis.UrunAdi} = {Arayuz.Para(satis.Toplam)}";
+
+        // [KH-08g] Satistan sonra stok kritik seviyeye indiyse uyar.
+        var guncel = S.Urunler.Getir(urun.Id);
+        if (guncel.KritikMi)
+            _kritikUyari = guncel.StokAdedi == 0
+                ? $"'{guncel.DetayBilgisi()}' stokta kalmadı! Sipariş vermeyi unutmayın."
+                : $"'{guncel.DetayBilgisi()}' kritik seviyede: {guncel.StokAdedi} adet kaldı.";
+        Kabuk.Yenile();
+    }
+}

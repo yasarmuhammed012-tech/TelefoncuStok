@@ -1,0 +1,33 @@
+# Derleme ciktilari
+bin/
+obj/
+out/
+publish/
+cikti/
+
+# IDE / kullaniciya ozel dosyalar (.vscode paylasilir: gorevler ve calistirma ayarlari)
+.vs/
+.idea/
+*.user
+*.suo
+
+# Yerel veritabani: calisma aninda olusur, depoya girmez
+*.db
+*.db-shm
+*.db-wal
+
+# Test ve kapsam raporlari
+TestResults/
+coverage*/
+*.trx
+
+# Isletim sistemi
+Thumbs.db
+.DS_Store
+
+# Kontrol betiginin ciktisi
+*.log
+
+# Yerel yardimci betikler
+araclar.cmd
+yayinla.cmd

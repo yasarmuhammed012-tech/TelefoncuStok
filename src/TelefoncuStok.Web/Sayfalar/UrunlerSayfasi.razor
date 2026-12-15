@@ -1,0 +1,214 @@
+@inherits SayfaTabani
+
+<SayfaBasligi Baslik="Ürünler" Aciklama="Stoktaki telefon ve aksesuarlar. Kırmızı satırlar kritik stok seviyesindedir." />
+
+<div class="filtre">
+    <label>Ara <input @bind="_arama" @bind:event="oninput" @bind:after="Listele" placeholder="Ad, marka veya uyumlu model" /></label>
+    <label>
+        Kategori
+        <select @bind="_kategori" @bind:after="Listele">
+            <option value="">Tümü</option>
+            @foreach (var k in Kategoriler.Tumu)
+            {
+                <option value="@k">@k</option>
+            }
+        </select>
+    </label>
+    <span class="soluk">@_urunler.Count ürün</span>
+    @if (Yonetici)
+    {
+        <button class="birincil sag" @onclick="YeniAc">+ Yeni ürün</button>
+    }
+</div>
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (_taslak is not null)
+{
+    @* [KH-04a / KH-05a] Ekleme / duzenleme formu: kategoriye gore ilgili alanlar gorunur. *@
+    <div class="kart">
+        <h3>@(_taslak.Id == 0 ? "Yeni ürün" : "Ürünü düzenle")</h3>
+        <div class="izgara-3">
+            <label>
+                Kategori
+                <select @bind="_taslak.Kategori" disabled="@(_taslak.Id != 0)">
+                    @foreach (var k in Kategoriler.Tumu)
+                    {
+                        <option value="@k">@k</option>
+                    }
+                </select>
+            </label>
+            <label>Ürün adı * <input @bind="_taslak.Ad" /></label>
+            <label>Marka <input @bind="_taslak.Marka" /></label>
+            <label>Alış fiyatı (₺) <input type="number" min="0" step="0.01" @bind="_taslak.AlisFiyati" /></label>
+            <label>Satış fiyatı (₺) <input type="number" min="0" step="0.01" @bind="_taslak.SatisFiyati" /></label>
+            <label>Stok adedi <input type="number" min="0" @bind="_taslak.StokAdedi" /></label>
+            <label>Kritik seviye <input type="number" min="0" @bind="_taslak.KritikStok" /></label>
+            @if (_taslak.Kategori == Kategoriler.Telefon)
+            {
+                <label>Depolama (GB) <input type="number" min="0" @bind="_taslak.DepolamaGb" /></label>
+                <label>RAM (GB) <input type="number" min="0" @bind="_taslak.RamGb" /></label>
+                <label>Renk <input @bind="_taslak.Renk" /></label>
+            }
+            else
+            {
+                <label>Uyumlu model <input @bind="_taslak.UyumluModel" /></label>
+            }
+            @if (_taslak.Kategori == Kategoriler.Kilif)
+            {
+                <label>Malzeme <input @bind="_taslak.Malzeme" /></label>
+            }
+            @if (_taslak.Kategori == Kategoriler.SarjAleti)
+            {
+                <label>Güç (Watt) <input type="number" min="0" @bind="_taslak.Watt" /></label>
+            }
+            @if (_taslak.Kategori == Kategoriler.Kulaklik)
+            {
+                <label class="secenek orta"><input type="checkbox" @bind="_taslak.Kablosuz" /> Kablosuz (Bluetooth)</label>
+            }
+        </div>
+        <div class="eylemler">
+            <button class="birincil" @onclick="Kaydet">Kaydet</button>
+            <button class="ikincil" @onclick="() => _taslak = null">Vazgeç</button>
+        </div>
+    </div>
+}
+
+@if (_stokGirisi is not null)
+{
+    <div class="kart">
+        <h3>Stok girişi: @_stokGirisi.DetayBilgisi()</h3>
+        <div class="filtre">
+            <label>Gelen adet <input type="number" min="1" @bind="_gelenAdet" /></label>
+            <button class="birincil" @onclick="StokGirisiKaydet">Stoğa ekle</button>
+            <button class="ikincil" @onclick="() => _stokGirisi = null">Vazgeç</button>
+        </div>
+    </div>
+}
+
+<div class="kart tablo-kart">
+    <table>
+        <thead>
+            <tr>
+                <th>No</th><th>Kategori</th><th>Ürün</th>
+                @if (Yonetici) { <th class="sayi">Alış</th> }
+                <th class="sayi">Satış</th><th class="sayi">Stok</th><th class="sayi">Kritik sev.</th>
+                @if (Yonetici) { <th></th> }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in _urunler)
+            {
+                <tr class="@(u.KritikMi ? "kritik" : null)">
+                    <td>@u.Id</td>
+                    <td>@u.Kategori</td>
+                    <td>@u.DetayBilgisi()</td>
+                    @if (Yonetici) { <td class="sayi">@Arayuz.Para(u.AlisFiyati)</td> }
+                    <td class="sayi">@Arayuz.Para(u.SatisFiyati)</td>
+                    <td class="sayi"><b>@u.StokAdedi</b></td>
+                    <td class="sayi">@u.KritikStok</td>
+                    @if (Yonetici)
+                    {
+                        <td class="satir-eylem">
+                            @if (_silinecek == u.Id)
+                            {
+                                <span class="durum red">Silinsin mi?</span>
+                                <button class="kucuk-dugme tehlike" @onclick="() => Sil(u.Id)">Evet</button>
+                                <button class="kucuk-dugme" @onclick="() => _silinecek = null">Hayır</button>
+                            }
+                            else
+                            {
+                                <button class="kucuk-dugme" @onclick="() => DuzenleAc(u)">Düzenle</button>
+                                <button class="kucuk-dugme" @onclick="() => StokGirisiAc(u)">Stok +</button>
+                                <button class="kucuk-dugme" @onclick="() => _silinecek = u.Id">Sil</button>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private List<Urun> _urunler = [];
+    private string _arama = "";
+    private string _kategori = "";
+    private UrunTaslagi? _taslak;
+    private Urun? _stokGirisi;
+    private int _gelenAdet = 1;
+    private int? _silinecek;
+
+    private bool Yonetici => S.Oturum.Rol == Rol.Yonetici;
+
+    protected override void OnInitialized() => Listele();
+
+    // [KH-02a / KH-03a]
+    private void Listele() =>
+        Dene(() => _urunler = S.Urunler.Listele(_arama, _kategori.Length == 0 ? null : _kategori));
+
+    private void YeniAc()
+    {
+        _stokGirisi = null;
+        _taslak = new UrunTaslagi();
+    }
+
+    private void DuzenleAc(Urun u)
+    {
+        _stokGirisi = null;
+        _taslak = UrunTaslagi.Olustur(u);
+    }
+
+    private void StokGirisiAc(Urun u)
+    {
+        _taslak = null;
+        _gelenAdet = 1;
+        _stokGirisi = u;
+    }
+
+    // [KH-04c / KH-05b]
+    private void Kaydet()
+    {
+        var taslak = _taslak!;
+        Urun? kayit = null;
+        var tamam = Dene(() =>
+        {
+            kayit = taslak.Urune();
+            if (taslak.Id == 0)
+                S.Urunler.Ekle(kayit);
+            else
+                S.Urunler.Guncelle(kayit);
+        });
+        if (!tamam)
+            return;
+        _taslak = null;
+        Listele();
+        Bilgi = kayit!.KritikMi
+            ? $"Kaydedildi. Dikkat: '{kayit.Ad}' kritik stok seviyesinde ({kayit.StokAdedi} adet)."
+            : "Kaydedildi.";
+        Kabuk.Yenile();
+    }
+
+    // [KH-10a]
+    private void StokGirisiKaydet()
+    {
+        var urun = _stokGirisi!;
+        if (!Dene(() => S.Urunler.StokGirisi(urun.Id, _gelenAdet)))
+            return;
+        _stokGirisi = null;
+        Listele();
+        Bilgi = $"{_gelenAdet} adet '{urun.Ad}' stoğa eklendi.";
+        Kabuk.Yenile();
+    }
+
+    // [KH-06b]
+    private void Sil(int id)
+    {
+        _silinecek = null;
+        if (!Dene(() => S.Urunler.Sil(id)))
+            return;
+        Listele();
+        Bilgi = "Ürün silindi. Geçmiş satış kayıtları raporlarda kalır.";
+        Kabuk.Yenile();
+    }
+}

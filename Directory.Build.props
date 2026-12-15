@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Semantic versioning: surum numarasi ekranda da gorunur (UygulamaSurumu). -->
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

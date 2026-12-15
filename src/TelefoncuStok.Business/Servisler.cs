@@ -1,0 +1,71 @@
+using System.Reflection;
+using Microsoft.EntityFrameworkCore;
+using TelefoncuStok.Data;
+
+namespace TelefoncuStok.Business;
+
+// [KH-01] Arayuzlerin (masaustu ve web) kullandigi servisleri tek yerde olusturur ve birbirine baglar.
+// Bagimlilik enjeksiyonu: her servis ihtiyac duydugu depoyu disaridan (constructor ile) alir.
+public sealed class Servisler
+{
+    public OturumYoneticisi Oturum { get; }
+    public KimlikServisi Kimlik { get; }
+    public UrunServisi Urunler { get; }
+    public SatisServisi Satis { get; }
+    public RaporServisi Rapor { get; }
+
+    public Servisler(StokDbContext db, TimeProvider saat)
+    {
+        var urunDeposu = new UrunDeposu(db);
+        var satisDeposu = new SatisDeposu(db);
+
+        Oturum = new OturumYoneticisi();
+        Kimlik = new KimlikServisi(new KullaniciDeposu(db), Oturum);
+        Urunler = new UrunServisi(urunDeposu, Oturum);
+        Satis = new SatisServisi(urunDeposu, satisDeposu, Urunler, Oturum, saat);
+        Rapor = new RaporServisi(urunDeposu, satisDeposu, Oturum, saat);
+    }
+}
+
+public static class Demo
+{
+    // Demo hesaplarin parolasi (yalnizca sentetik veri).
+    public const string Parola = "Demo1234";
+    public const string Yonetici = VeriTohumlayici.YoneticiEposta;
+    public const string Satici = VeriTohumlayici.SaticiEposta;
+
+    public static void Tohumla(StokDbContext db, TimeProvider saat)
+    {
+        var hash = ParolaHasleyici.Hashle(Parola);
+        VeriTohumlayici.Tohumla(db, hash, hash, saat.GetUtcNow().UtcDateTime);
+    }
+}
+
+// [KH-01a] Masaustu surumunun veritabani: %LOCALAPPDATA%\TelefoncuStok\stok.db
+public static class UygulamaBaslatici
+{
+    public static string VeritabaniYolu()
+    {
+        var klasor = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TelefoncuStok");
+        Directory.CreateDirectory(klasor);
+        return Path.Combine(klasor, "stok.db");
+    }
+
+    public static StokDbContext ContextOlustur() =>
+        new(new DbContextOptionsBuilder<StokDbContext>().UseSqlite($"Data Source={VeritabaniYolu()}").Options);
+
+    public static void Baslat(TimeProvider saat)
+    {
+        using var db = ContextOlustur();
+        db.Database.Migrate(); // tablolari olusturur ya da yeni migration'lari uygular
+        Demo.Tohumla(db, saat);
+    }
+}
+
+// Surum numarasi Directory.Build.props icindeki <Version> alanindan gelir.
+public static class UygulamaSurumu
+{
+    public static string Metin { get; } = "v" + (typeof(UygulamaSurumu).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0")
+        .Split('+')[0];
+}

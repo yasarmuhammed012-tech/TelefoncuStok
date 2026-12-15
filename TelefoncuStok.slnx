@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TelefoncuStok.Business/TelefoncuStok.Business.csproj" />
+    <Project Path="src/TelefoncuStok.Data/TelefoncuStok.Data.csproj" />
+    <Project Path="src/TelefoncuStok.Desktop/TelefoncuStok.Desktop.csproj" />
+    <Project Path="src/TelefoncuStok.Domain/TelefoncuStok.Domain.csproj" />
+    <Project Path="src/TelefoncuStok.Web/TelefoncuStok.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TelefoncuStok.Tests/TelefoncuStok.Tests.csproj" />
+  </Folder>
+</Solution>

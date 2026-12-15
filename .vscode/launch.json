@@ -1,0 +1,23 @@
+{
+  // F5 ile calistirir. Ust taraftaki "Run and Debug" listesinden hangisinin acilacagini secin.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Masaüstü (Windows Forms)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "masaustu: derle",
+      "program": "${workspaceFolder}/src/TelefoncuStok.Desktop/bin/Debug/net10.0-windows/TelefoncuStok.Desktop.dll",
+      "cwd": "${workspaceFolder}/src/TelefoncuStok.Desktop",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Web (Blazor, tarayıcıda)",
+      "type": "blazorwasm",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/src/TelefoncuStok.Web",
+      "url": "http://localhost:5080"
+    }
+  ]
+}
