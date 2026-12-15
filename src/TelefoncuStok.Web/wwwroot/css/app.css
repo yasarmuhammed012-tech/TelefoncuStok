@@ -289,6 +289,12 @@ td.satir-eylem { white-space: nowrap; text-align: right; }
 .urun-kart:hover { box-shadow: 0 6px 20px rgba(30, 27, 75, .08); }
 .urun-kart.tukendi { opacity: .6; }
 .urun-gorsel { height: 96px; border-radius: 10px; background: linear-gradient(135deg, var(--birincil-soluk), #f5f3ff); display: grid; place-items: center; font-size: 42px; margin-bottom: 6px; }
+.urun-gorsel.resimli { height: 190px; background: #fff; border: 1px solid var(--kenarlik, #e5e7eb); overflow: hidden; }
+.urun-gorsel.resimli img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.alt-baglanti { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.kaynak-tablosu { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kaynak-tablosu th, .kaynak-tablosu td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--kenarlik, #e5e7eb); vertical-align: middle; }
+.kaynak-tablosu img { width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: 6px; }
 .kategori-etiket { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--birincil); background: var(--birincil-soluk); padding: 2px 8px; border-radius: 99px; }
 .urun-kart h3 { font-size: 16px; }
 .urun-detay { color: var(--soluk); font-size: 13px; flex: 1; }
@@ -322,6 +328,15 @@ button.baglanti:hover { text-decoration: underline; }
 .siparis-kalemleri li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--kenar); font-size: 14px; }
 .siparis-alt { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 8px; }
 .kucuk-toplam { font-size: 20px; margin: 0; }
+
+/* Pazaryeri: dukkanlar */
+.dukkan-secici { margin-bottom: 12px; }
+.etiket-satiri { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dukkan-etiket { font-size: 12px; font-weight: 600; color: var(--koyu); background: #f1f5f9; padding: 2px 8px; border-radius: 99px; }
+.dukkan-kutusu { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--koyu-acik); color: #fff; font-weight: 600; font-size: 14px; }
+.demo-grup { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.demo-grup span { min-width: 120px; font-size: 13px; color: var(--soluk); }
+.demo-grup button { padding: 5px 12px; }
 
 @media (max-width: 800px) {
     .giris-kutu, .kabuk, .izgara, .ikili { grid-template-columns: 1fr; }

@@ -4,6 +4,10 @@
         <div>
             <b>Sipariş #@Siparis.Id</b>
             <span class="soluk">@Arayuz.Tarih(Siparis.Tarih)</span>
+            @if (!MusteriGoster)
+            {
+                <span class="dukkan-etiket">🏪 @Siparis.DukkanAdi</span>
+            }
             @if (MusteriGoster)
             {
                 <span class="soluk">· @Siparis.MusteriAdi</span>

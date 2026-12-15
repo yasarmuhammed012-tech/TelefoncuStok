@@ -23,12 +23,21 @@
 
 <div class="demo-kutu">
     <b>Demo hesaplar</b> (parola <code>@Demo.Parola</code>)
-    <div class="demo-dugmeler">
+    <div class="demo-grup">
+        <span>Telefoncu Merkez</span>
         <button type="button" class="ikincil" @onclick="() => Doldur(Demo.Yonetici)">Yönetici</button>
         <button type="button" class="ikincil" @onclick="() => Doldur(Demo.Satici)">Satıcı</button>
+    </div>
+    <div class="demo-grup">
+        <span>Deniz GSM</span>
+        <button type="button" class="ikincil" @onclick="() => Doldur(Demo.DenizYonetici)">Yönetici</button>
+        <button type="button" class="ikincil" @onclick="() => Doldur(Demo.DenizSatici)">Satıcı</button>
+    </div>
+    <div class="demo-grup">
+        <span>Alışveriş</span>
         <button type="button" class="ikincil" @onclick="() => Doldur(Demo.Musteri)">Müşteri</button>
     </div>
-    <span class="soluk">Yönetici ürünleri ve raporları yönetir, satıcı dükkanda satış yapar, müşteri mağazadan sipariş verir.</span>
+    <span class="soluk">Her dükkanın çalışanı yalnızca kendi dükkanını görür. Müşteri tüm dükkanlardan alışveriş yapar.</span>
 </div>
 
 <p class="soluk ortala">Hesabın yok mu? <button type="button" class="baglanti" @onclick="() => Kabuk.Git(App.Sayfa.Kayit)">Üye ol</button></p>

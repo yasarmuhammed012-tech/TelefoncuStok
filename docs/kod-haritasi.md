@@ -28,7 +28,7 @@ Masaüstü ve web aynı Business katmanını kullanır. Bu yüzden çoğu akış
 | Dosya | İçerik |
 | --- | --- |
 | `Domain/Urunler.cs` | `Urun` (soyut), `Telefon`, `Aksesuar` (soyut), `Kilif`, `SarjAleti`, `Kulaklik`, `Kategoriler`, `UrunFabrikasi` |
-| `Domain/Varliklar.cs` | `Kullanici`, `Satis`, `Rol` |
+| `Domain/Varliklar.cs` | `Dukkan`, `Kullanici`, `Satis`, `Rol` |
 | `Domain/Siparisler.cs` | `Sepet`, `SepetKalemi`, `Siparis`, `SiparisKalemi`, `SiparisDurumu` |
 | `Domain/Hatalar.cs` | `IsKuraliHatasi`, `YetkisizErisimHatasi` |
 
@@ -122,15 +122,32 @@ Masaüstü ve web aynı Business katmanını kullanır. Bu yüzden çoğu akış
 | KH-11g | `SiparisServisi.TumSiparisler() / Ilerlet()` / `Web/Sayfalar/SiparislerSayfasi.razor`, `Desktop/SiparislerSekmesi.cs` | Dükkan: siparişleri listele, sonraki aşamaya geçir (`Siparis.Ilerlet()`) |
 | KH-11h | `SiparisServisi.IptalEt()` → `Siparis.IptalEt()` | İptal: stok geri eklenir, siparişe ait satışlar silinir |
 
+### KH-12 · Pazaryeri (dükkanlar)
+| Adım | Dosya → Metot | Ne yapar |
+| --- | --- | --- |
+| KH-12a | `Domain/Varliklar.cs → Dukkan` / `Data/StokDbContext.cs` / `Data/VeriTohumlayici.cs` | Dükkan varlığı; ürün, satış, sipariş ve çalışan bir dükkana bağlıdır; eski veri Telefoncu Merkez'e gider |
+| KH-12b | `Data/Depolar.cs → UrunDeposu.Dukkanin()`, `SatisDeposu.Araliktakiler(..., dukkanId)`, `SiparisDeposu.Dukkanin()` | Sorgular dükkana göre süzülür |
+| KH-12c | `Business/Oturum.cs → CalisanDukkani() / KendiDukkani()` | Çalışanın dükkanı; başka dükkanın kaydına dokunulursa `YetkisizErisimHatasi` |
+| KH-12d | `Business/SiparisServisi.cs → SiparisVer()` | Sepet dükkanlara göre gruplanır, her dükkan için ayrı sipariş; hepsi tek `SaveChanges` |
+
+### KH-13 · Ürün görselleri ve Deniz GSM iPhone kataloğu
+| Adım | Dosya → Metot | Ne yapar |
+| --- | --- | --- |
+| KH-13a | `Domain/Urunler.cs → Urun.Gorsel` / `Data/Depolar.cs → UrunDeposu.Guncelle()` / `Web/Sayfalar/MagazaSayfasi.razor` | Ürünün görsel adresi; güncellemede korunur; vitrin kartında resim, yoksa kategori simgesi |
+| KH-13b | `Data/GorselKaynaklari.cs` / `Web/Sayfalar/KaynaklarSayfasi.razor` / `docs/gorsel-listesi.txt` | Commons fotoğraflarının yazar, lisans ve kaynak listesi; indirme adresleri |
+| KH-13c | `Data/VeriTohumlayici.cs → DenizGsmUrunleri()` | iPhone 11–18 (düz, Pro, Pro Max) ve kılıfları; görseller `wwwroot/gorseller/` klasöründe |
+
 ---
 
 ## Testler hangi kuralı sınıyor?
 
 | Test dosyası | Sınadığı |
 | --- | --- |
+| `GorselTestleri.cs` | 23 iPhone + 23 kılıf, her görsel dosyası var, her fotoğrafın kaynağı yazılı, güncellemede görsel kaybolmaz |
 | `UrunModelTestleri.cs` | Kapsülleme kuralları, `StokDusur`, çok biçimli `DetayBilgisi`, fabrika |
 | `UrunServisiTestleri.cs` | Rol yetkileri, zararına fiyat, kategori değiştirilemez, Türkçe arama, kritik stok olayı |
 | `SatisTestleri.cs` | Stok düşümü, yetersiz stok, maliyet altı satış yetkisi, silinen ürünün satış kaydı |
 | `RaporVeKimlikTestleri.cs` | Ciro/kâr hesabı, tarih aralığı, giriş mesajları, parola özeti |
+| `DukkanTestleri.cs` | Dükkan ayrımı: başka dükkanın ürününü okuma/değiştirme/silme/satma reddi, ayrı raporlar, siparişin dükkanlara bölünmesi, eski veriyi taşıma |
 | `SiparisTestleri.cs` | Sepet, demo ödeme (Luhn, red kartı), kayıt kuralları, sipariş, iptal, müşteri/personel yetkileri |
 | `UctanUcaTestleri.cs` | Ekle → sat → raporla ve üye ol → sipariş ver → hazırla → raporla akışları; **SQLite ve bellek içi veritabanında** ayrı ayrı |

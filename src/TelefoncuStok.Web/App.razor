@@ -8,6 +8,7 @@
         <div class="kabuk">
             <aside class="kenar">
                 <div class="marka"><span class="logo kucuk">▣</span> Telefoncu Stok</div>
+                <div class="dukkan-kutusu" title="Bu hesabın dükkanı">🏪 @S.Oturum.DukkanAdi</div>
                 <div class="kullanici">
                     <div class="avatar">@Arayuz.BasHarfler(S.Oturum.AdSoyad)</div>
                     <div>
@@ -80,6 +81,7 @@
                     case Sayfa.Sepet: <SepetSayfasi />; break;
                     case Sayfa.Odeme: <OdemeSayfasi />; break;
                     case Sayfa.Siparislerim: <SiparislerimSayfasi />; break;
+                    case Sayfa.Kaynaklar: <KaynaklarSayfasi />; break;
                     case Sayfa.Giris:
                         <div class="kart dar"><GirisSayfasi GirisYapildi="GirisYapildi" /></div>
                         break;
@@ -89,13 +91,14 @@
                     default: <MagazaSayfasi />; break;
                 }
             </main>
-            <footer class="demo-notu">@UygulamaSurumu.Metin · Web demosu: veriler yalnızca bu tarayıcı sekmesinde tutulur, sayfa yenilenince başa döner. Gerçek ödeme alınmaz.</footer>
+            <footer class="demo-notu">@UygulamaSurumu.Metin · Web demosu: veriler yalnızca bu tarayıcı sekmesinde tutulur, sayfa yenilenince başa döner. Gerçek ödeme alınmaz.
+                · <button class="alt-baglanti" @onclick="() => Git(Sayfa.Kaynaklar)">Görsel kaynakları</button></footer>
         </div>
     }
 </CascadingValue>
 
 @code {
-    public enum Sayfa { Magaza, Sepet, Odeme, Siparislerim, Giris, Kayit, Urunler, Satis, Siparisler, Raporlar }
+    public enum Sayfa { Magaza, Sepet, Odeme, Siparislerim, Giris, Kayit, Kaynaklar, Urunler, Satis, Siparisler, Raporlar }
 
     private Sayfa _sayfa = Sayfa.Magaza;
 

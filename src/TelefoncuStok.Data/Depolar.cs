@@ -52,6 +52,10 @@ public class Depo<T>(StokDbContext db) where T : class
 
 public class UrunDeposu(StokDbContext db) : Depo<Urun>(db)
 {
+    // [KH-12b] Bir dukkanin urunleri.
+    public List<Urun> Dukkanin(int dukkanId) =>
+        Db.Urunler.AsNoTracking().Where(u => u.DukkanId == dukkanId).ToList();
+
     public Urun? Getir(int id) => Db.Urunler.AsNoTracking().FirstOrDefault(u => u.Id == id);
 
     // [KH-05c] Ekrandan gelen (izlenmeyen) nesnenin degerleri veritabanindaki kayda aktarilir.
@@ -60,6 +64,8 @@ public class UrunDeposu(StokDbContext db) : Depo<Urun>(db)
         var mevcut = Bul(yeni.Id) ?? throw new IsKuraliHatasi("Ürün bulunamadı (silinmiş olabilir).");
         if (mevcut.GetType() != yeni.GetType())
             throw new IsKuraliHatasi("Ürünün kategorisi değiştirilemez.");
+        // [KH-13a] Urun formunda gorsel alani yok; bos gelirse mevcut gorsel korunur.
+        yeni.Gorsel ??= mevcut.Gorsel;
         Db.Entry(mevcut).CurrentValues.SetValues(yeni);
         Kaydet();
     }
@@ -67,10 +73,10 @@ public class UrunDeposu(StokDbContext db) : Depo<Urun>(db)
 
 public class SatisDeposu(StokDbContext db) : Depo<Satis>(db)
 {
-    // [KH-09d] [bas, bit) araligindaki satislar, yeniden eskiye.
-    public List<Satis> Araliktakiler(DateTime basUtc, DateTime bitUtc) =>
+    // [KH-09d] Bir dukkanin [bas, bit) araligindaki satislari, yeniden eskiye.
+    public List<Satis> Araliktakiler(DateTime basUtc, DateTime bitUtc, int dukkanId) =>
         Db.Satislar.AsNoTracking()
-            .Where(s => s.Tarih >= basUtc && s.Tarih < bitUtc)
+            .Where(s => s.DukkanId == dukkanId && s.Tarih >= basUtc && s.Tarih < bitUtc)
             .OrderByDescending(s => s.Tarih)
             .ToList();
 
@@ -78,8 +84,8 @@ public class SatisDeposu(StokDbContext db) : Depo<Satis>(db)
     public List<Satis> SipariseAitler(int siparisId) =>
         Db.Satislar.Where(s => s.SiparisId == siparisId).ToList();
 
-    public List<Satis> Sonlar(int adet) =>
-        Db.Satislar.AsNoTracking().OrderByDescending(s => s.Tarih).ThenByDescending(s => s.Id).Take(adet).ToList();
+    public List<Satis> Sonlar(int adet, int dukkanId) =>
+        Db.Satislar.AsNoTracking().Where(s => s.DukkanId == dukkanId).OrderByDescending(s => s.Tarih).ThenByDescending(s => s.Id).Take(adet).ToList();
 }
 
 public class KullaniciDeposu(StokDbContext db) : Depo<Kullanici>(db)
@@ -92,13 +98,17 @@ public class KullaniciDeposu(StokDbContext db) : Depo<Kullanici>(db)
 
 public class SiparisDeposu(StokDbContext db) : Depo<Siparis>(db)
 {
-    // [KH-11d] Siparis, kalemleri ve satis kayitlari (ve dusulen stoklar) tek SaveChanges ile yazilir.
-    public void Ekle(Siparis siparis, IEnumerable<Satis> satislar)
+    // [KH-11d] Siparisler (dukkan basina bir tane), kalemleri, satis kayitlari ve dusulen stoklar
+    // tek SaveChanges ile yazilir: ya hepsi ya hicbiri.
+    public void Ekle(IEnumerable<(Siparis Siparis, List<Satis> Satislar)> siparisler)
     {
-        Db.Siparisler.Add(siparis);
-        foreach (var s in satislar)
-            s.Siparis = siparis; // EF, kayit sirasinda SiparisId'yi kendisi doldurur
-        Db.Satislar.AddRange(satislar);
+        foreach (var (siparis, satislar) in siparisler)
+        {
+            Db.Siparisler.Add(siparis);
+            foreach (var s in satislar)
+                s.Siparis = siparis; // EF, kayit sirasinda SiparisId'yi kendisi doldurur
+            Db.Satislar.AddRange(satislar);
+        }
         Kaydet();
     }
 
@@ -112,8 +122,14 @@ public class SiparisDeposu(StokDbContext db) : Depo<Siparis>(db)
             .OrderByDescending(s => s.Tarih).ThenByDescending(s => s.Id)
             .ToList();
 
-    public List<Siparis> Tumu() =>
+    public List<Siparis> Dukkanin(int dukkanId) =>
         Db.Siparisler.AsNoTracking().Include(s => s.Kalemler)
+            .Where(s => s.DukkanId == dukkanId)
             .OrderByDescending(s => s.Tarih).ThenByDescending(s => s.Id)
             .ToList();
+}
+
+public class DukkanDeposu(StokDbContext db) : Depo<Dukkan>(db)
+{
+    public Dukkan? Getir(int id) => Db.Dukkanlar.AsNoTracking().FirstOrDefault(d => d.Id == id);
 }

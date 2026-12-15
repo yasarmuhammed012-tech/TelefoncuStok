@@ -51,9 +51,14 @@ public sealed class TestOrtami : IDisposable
         else
         {
             var hash = ParolaHasleyici.Hashle(Demo.Parola);
+            Db.Dukkanlar.AddRange(
+                new Dukkan { Id = Dukkan.Merkez, Ad = "Telefoncu Merkez" },
+                new Dukkan { Id = Dukkan.DenizGsm, Ad = "Deniz GSM" });
             Db.Kullanicilar.AddRange(
-                new Kullanici { AdSoyad = "Örnek Yönetici", Eposta = Demo.Yonetici, ParolaHash = hash, Rol = Rol.Yonetici },
-                new Kullanici { AdSoyad = "Örnek Satıcı", Eposta = Demo.Satici, ParolaHash = hash, Rol = Rol.Satici },
+                new Kullanici { AdSoyad = "Örnek Yönetici", Eposta = Demo.Yonetici, ParolaHash = hash, Rol = Rol.Yonetici, DukkanId = Dukkan.Merkez },
+                new Kullanici { AdSoyad = "Örnek Satıcı", Eposta = Demo.Satici, ParolaHash = hash, Rol = Rol.Satici, DukkanId = Dukkan.Merkez },
+                new Kullanici { AdSoyad = "Deniz GSM Yönetici", Eposta = Demo.DenizYonetici, ParolaHash = hash, Rol = Rol.Yonetici, DukkanId = Dukkan.DenizGsm },
+                new Kullanici { AdSoyad = "Deniz GSM Satıcı", Eposta = Demo.DenizSatici, ParolaHash = hash, Rol = Rol.Satici, DukkanId = Dukkan.DenizGsm },
                 new Kullanici { AdSoyad = "Örnek Müşteri", Eposta = Demo.Musteri, ParolaHash = hash, Rol = Rol.Musteri });
             Db.SaveChanges();
         }
@@ -65,6 +70,10 @@ public sealed class TestOrtami : IDisposable
     public void SaticiGirisi() => S.Kimlik.GirisYap(Demo.Satici, Demo.Parola);
 
     public void MusteriGirisi() => S.Kimlik.GirisYap(Demo.Musteri, Demo.Parola);
+
+    public void DenizYoneticiGirisi() => S.Kimlik.GirisYap(Demo.DenizYonetici, Demo.Parola);
+
+    public void DenizSaticiGirisi() => S.Kimlik.GirisYap(Demo.DenizSatici, Demo.Parola);
 
     public static TeslimatBilgisi Teslimat => new("Atatürk Mah. Deneme Sok. No:1 Kadıköy İstanbul", "0555 123 45 67");
 

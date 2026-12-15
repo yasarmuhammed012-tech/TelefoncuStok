@@ -20,14 +20,15 @@ public sealed class Servisler
     {
         var urunDeposu = new UrunDeposu(db);
         var satisDeposu = new SatisDeposu(db);
+        var dukkanDeposu = new DukkanDeposu(db);
         Saat = saat;
 
         Oturum = new OturumYoneticisi();
-        Kimlik = new KimlikServisi(new KullaniciDeposu(db), Oturum);
-        Urunler = new UrunServisi(urunDeposu, Oturum);
+        Kimlik = new KimlikServisi(new KullaniciDeposu(db), dukkanDeposu, Oturum);
+        Urunler = new UrunServisi(urunDeposu, dukkanDeposu, Oturum);
         Satis = new SatisServisi(urunDeposu, satisDeposu, Urunler, Oturum, saat);
         Rapor = new RaporServisi(urunDeposu, satisDeposu, Oturum, saat);
-        Siparis = new SiparisServisi(new SiparisDeposu(db), urunDeposu, satisDeposu, Urunler, Oturum, saat);
+        Siparis = new SiparisServisi(new SiparisDeposu(db), urunDeposu, satisDeposu, dukkanDeposu, Urunler, Oturum, saat);
     }
 
     // [KH-11b] Kayit ol (saat buradan verilir; arayuzler zamanla ugrasmaz).
@@ -42,6 +43,8 @@ public static class Demo
     public const string Yonetici = VeriTohumlayici.YoneticiEposta;
     public const string Satici = VeriTohumlayici.SaticiEposta;
     public const string Musteri = VeriTohumlayici.MusteriEposta;
+    public const string DenizYonetici = VeriTohumlayici.DenizYoneticiEposta;
+    public const string DenizSatici = VeriTohumlayici.DenizSaticiEposta;
 
     public static void Tohumla(StokDbContext db, TimeProvider saat) =>
         VeriTohumlayici.Tohumla(db, ParolaHasleyici.Hashle(Parola), saat.GetUtcNow().UtcDateTime);

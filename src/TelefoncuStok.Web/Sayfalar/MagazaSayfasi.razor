@@ -3,8 +3,17 @@
 @* [KH-11c] Herkese acik magaza vitrini *@
 <section class="vitrin-baslik">
     <h1>Telefon ve aksesuarlar</h1>
-    <p>Stoktaki ürünler anlık gösterilir. Sepete ekle, üye ol ya da giriş yap, siparişini ver.</p>
+    <p>@_dukkanlar.Count dükkanın ürünleri tek yerde. Sepete ekle, üye ol ya da giriş yap, siparişini ver.</p>
 </section>
+
+@* [KH-12a] Dukkan secici *@
+<div class="kategori-secici dukkan-secici">
+    <button class="@(_dukkanId is null ? "secili" : null)" @onclick="() => DukkanSec(null)">Tüm dükkanlar</button>
+    @foreach (var d in _dukkanlar)
+    {
+        <button class="@(_dukkanId == d.Id ? "secili" : null)" title="@d.Aciklama" @onclick="() => DukkanSec(d.Id)">🏪 @d.Ad</button>
+    }
+</div>
 
 <div class="filtre">
     <label>Ara <input @bind="_arama" @bind:event="oninput" @bind:after="Yukle" placeholder="Ürün, marka ya da model" /></label>
@@ -27,8 +36,21 @@
     @foreach (var u in _urunler)
     {
         <article class="urun-kart @(u.StoktaVar ? null : "tukendi")">
-            <div class="urun-gorsel">@Simge(u.Kategori)</div>
-            <span class="kategori-etiket">@u.Kategori</span>
+            @* [KH-13a] Gorseli olan urunde fotograf ya da cizim, olmayanda kategori simgesi *@
+            <div class="urun-gorsel @(u.Gorsel is null ? null : "resimli")">
+                @if (u.Gorsel is null)
+                {
+                    @Simge(u.Kategori)
+                }
+                else
+                {
+                    <img src="@u.Gorsel" alt="@u.Marka @u.Ad" loading="lazy" />
+                }
+            </div>
+            <div class="etiket-satiri">
+                <span class="kategori-etiket">@u.Kategori</span>
+                <span class="dukkan-etiket">🏪 @u.DukkanAdi</span>
+            </div>
             <h3>@u.Marka @u.Ad</h3>
             <p class="urun-detay">@u.Detay</p>
             <div class="urun-alt">
@@ -46,8 +68,20 @@
     private List<KatalogUrunu> _urunler = [];
     private string _arama = "";
     private string? _kategori;
+    private int? _dukkanId;
+    private List<Dukkan> _dukkanlar = [];
 
-    protected override void Yukle() => Dene(() => _urunler = S.Urunler.Katalog(_arama, _kategori));
+    protected override void Yukle() => Dene(() =>
+    {
+        _dukkanlar = S.Urunler.Dukkanlar();
+        _urunler = S.Urunler.Katalog(_arama, _kategori, _dukkanId);
+    });
+
+    private void DukkanSec(int? dukkanId)
+    {
+        _dukkanId = dukkanId;
+        Yukle();
+    }
 
     private void KategoriSec(string? kategori)
     {
@@ -58,9 +92,9 @@
     // [KH-11a] Sepete ekle: sepetteki adet stoktan fazla olamaz.
     private void SepeteEkle(KatalogUrunu u)
     {
-        if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, 1, u.Stok)))
+        if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, 1, u.Stok, u.DukkanAdi)))
         {
-            Bilgi = $"'{u.Marka} {u.Ad}' sepete eklendi. Sepette {Sepet.UrunSayisi} ürün var.";
+            Bilgi = $"'{u.Marka} {u.Ad}' ({u.DukkanAdi}) sepete eklendi. Sepette {Sepet.UrunSayisi} ürün var.";
             Kabuk.Yenile();
         }
     }

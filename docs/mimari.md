@@ -104,6 +104,10 @@ classDiagram
 | Salt okunur koleksiyon | `Sepet.Kalemler` (`IReadOnlyList`) | Sepet dışarıdan değiştirilemez; yalnızca `Ekle`, `AdetDegistir`, `Cikar` kuralları işletir |
 | Durum makinesi | `Siparis.Ilerlet()`, `Siparis.IptalEt()` | Geçerli olmayan durum geçişini sipariş sınıfı kendisi engeller |
 
+## Pazaryeri (çok dükkanlı yapı)
+
+Her ürün, satış, sipariş ve çalışan bir `Dukkan`'a bağlıdır (`DukkanId`). Ayrım arayüzde değil **iş katmanında** yapılır: `OturumYoneticisi.CalisanDukkani()` çalışanın dükkanını verir, tüm sorgular bununla süzülür. `KendiDukkani(kayit.DukkanId)` başka dükkanın kaydına yapılan her okuma ve yazmayı reddeder. Müşteri vitrini (`Katalog`) tüm dükkanları dükkan adıyla gösterir. Sepet, sipariş anında dükkanlara göre gruplanır ve her dükkan için ayrı bir `Siparis` oluşur.
+
 ## Veritabanı
 
 Tüm ürün türleri tek tabloda tutulur (**TPH, table-per-hierarchy**). `Tur` sütunu satırın hangi sınıfa ait olduğunu belirtir; türe özel sütunlar diğer türlerde boş kalır.

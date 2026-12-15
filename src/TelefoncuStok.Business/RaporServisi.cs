@@ -24,13 +24,14 @@ public sealed class RaporServisi(UrunDeposu urunler, SatisDeposu satislar, Oturu
         oturum.YoneticiGerekli();
         if (bas > bit)
             throw new IsKuraliHatasi("Başlangıç tarihi bitişten sonra olamaz.");
-        return satislar.Araliktakiler(UtcBaslangic(bas), UtcBaslangic(bit.AddDays(1)));
+        // [KH-12c] Yonetici yalnizca kendi dukkaninin satislarini gorur.
+        return satislar.Araliktakiler(UtcBaslangic(bas), UtcBaslangic(bit.AddDays(1)), oturum.CalisanDukkani());
     }
 
     public RaporOzeti Ozet(DateOnly bas, DateOnly bit)
     {
         var liste = Satislar(bas, bit);
-        var stok = urunler.Listele();
+        var stok = urunler.Dukkanin(oturum.CalisanDukkani());
         return new RaporOzeti(
             liste.Count,
             liste.Sum(s => s.Adet),

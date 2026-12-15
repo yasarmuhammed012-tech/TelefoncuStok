@@ -17,6 +17,29 @@ namespace TelefoncuStok.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("TelefoncuStok.Domain.Dukkan", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Dukkanlar");
+                });
+
             modelBuilder.Entity("TelefoncuStok.Domain.Kullanici", b =>
                 {
                     b.Property<int>("Id")
@@ -27,6 +50,9 @@ namespace TelefoncuStok.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("DukkanId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Eposta")
                         .IsRequired()
@@ -66,6 +92,11 @@ namespace TelefoncuStok.Data.Migrations
                     b.Property<decimal>("BirimFiyat")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DukkanId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("Kategori")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -93,6 +124,8 @@ namespace TelefoncuStok.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DukkanId");
+
                     b.HasIndex("SiparisId");
 
                     b.HasIndex("Tarih");
@@ -106,6 +139,14 @@ namespace TelefoncuStok.Data.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DukkanAdi")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DukkanId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Durum")
@@ -138,6 +179,8 @@ namespace TelefoncuStok.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DukkanId");
 
                     b.HasIndex("MusteriId");
 
@@ -190,6 +233,15 @@ namespace TelefoncuStok.Data.Migrations
                     b.Property<decimal>("AlisFiyati")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DukkanId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
+
+                    b.Property<string>("Gorsel")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("KritikStok")
                         .HasColumnType("INTEGER");
 
@@ -210,6 +262,8 @@ namespace TelefoncuStok.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DukkanId");
 
                     b.ToTable("Urunler");
 

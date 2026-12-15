@@ -20,6 +20,7 @@ public sealed class SatisServisi(
     {
         oturum.PersonelGerekli();
         var urun = urunler.Bul(urunId) ?? throw new IsKuraliHatasi("Ürün bulunamadı (silinmiş olabilir).");
+        oturum.KendiDukkani(urun.DukkanId); // [KH-12c] baska dukkanin urunu satilamaz
 
         var fiyat = ozelFiyat ?? urun.SatisFiyati;
         if (fiyat <= 0)
@@ -33,6 +34,7 @@ public sealed class SatisServisi(
         var satis = new Satis
         {
             UrunId = urun.Id,
+            DukkanId = urun.DukkanId,
             UrunAdi = urun.DetayBilgisi(),
             Kategori = urun.Kategori,
             Adet = adet,
@@ -50,7 +52,6 @@ public sealed class SatisServisi(
 
     public List<Satis> SonSatislar(int adet = 15)
     {
-        oturum.PersonelGerekli();
-        return satislar.Sonlar(adet);
+        return satislar.Sonlar(adet, oturum.CalisanDukkani());
     }
 }

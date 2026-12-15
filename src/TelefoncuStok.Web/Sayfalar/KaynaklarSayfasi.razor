@@ -1,0 +1,27 @@
+@using TelefoncuStok.Data
+
+@* [KH-13b] Gorsel kaynaklari: Commons fotograflarinin yazar, lisans ve kaynak bilgisi (lisans geregi) *@
+<SayfaBasligi Baslik="Görsel kaynakları" Aciklama="Mağazadaki telefon fotoğrafları Wikimedia Commons'taki özgür lisanslı eserlerdir. Kılıf çizimleri bu proje için hazırlanmıştır." />
+
+<div class="kart">
+    <table class="kaynak-tablosu">
+        <thead>
+            <tr><th></th><th>Eser</th><th>Yazar</th><th>Lisans</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var k in GorselKaynaklari.Tumu)
+            {
+                <tr>
+                    <td><img src="@k.Dosya" alt="" loading="lazy" /></td>
+                    <td><a href="@k.KaynakSayfasi" target="_blank" rel="noopener">@k.Eser</a></td>
+                    <td>@k.Yazar</td>
+                    <td><a href="@k.LisansAdresi" target="_blank" rel="noopener">@k.Lisans</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="urun-detay ust-bosluk">
+        Fotoğraflar Commons'un 500 piksellik küçük kopyalarıdır; başka bir değişiklik yapılmamıştır.
+        Apple ve iPhone, Apple Inc.'in ticari markalarıdır; bu ders projesinin Apple ile bir bağlantısı yoktur.
+    </p>
+</div>

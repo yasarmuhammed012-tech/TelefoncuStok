@@ -17,6 +17,9 @@ public abstract class Urun
 
     public int Id { get; set; }
 
+    // Urunun ait oldugu dukkan (pazaryeri).
+    public int DukkanId { get; set; }
+
     public string Ad
     {
         get => _ad;
@@ -47,6 +50,14 @@ public abstract class Urun
     {
         get => _stokAdedi;
         set => _stokAdedi = value < 0 ? throw new IsKuraliHatasi("Stok adedi negatif olamaz.") : value;
+    }
+
+    // [KH-13a] Vitrinde gosterilen gorselin web adresi (or. "gorseller/iphone-15.jpg"). Bos olabilir.
+    private string? _gorsel;
+    public string? Gorsel
+    {
+        get => _gorsel;
+        set => _gorsel = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
     public int KritikStok

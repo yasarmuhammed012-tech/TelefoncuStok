@@ -2,6 +2,21 @@
 
 Sürüm numaraları [semantic versioning](https://semver.org/lang/tr/) kurallarına uyar. Numara `Directory.Build.props` dosyasındaki `<Version>` alanından gelir ve iki arayüzde de görünür.
 
+## [0.3.0] - 2026-12-15
+
+### Eklendi
+- Pazaryeri: birden fazla dükkan (`Dukkan`). Mevcut dükkan **Telefoncu Merkez** adını aldı; yanına **Deniz GSM** eklendi (6 ürün, geçmiş satışlar, kendi yönetici ve satıcı hesabı).
+- Vitrinde her ürünün dükkanı görünür ve dükkana göre süzülebilir.
+- Sepette birden fazla dükkanın ürünü varsa sipariş her dükkan için ayrı oluşturulur; her dükkan kendi siparişini hazırlar.
+- Deniz GSM kataloğu: iPhone 11'den 18 Pro Max'e kadar her nesilde düz, Pro ve Pro Max (23 telefon; düz iPhone 18 henüz çıkmadı) ve her telefona uyumlu bir kılıf. Dükkanın toplam 50 ürünü var.
+- Ürün görselleri (`Urun.Gorsel`): vitrinde telefon fotoğrafları (Wikimedia Commons, özgür lisanslı) ve kılıf çizimleri (proje için çizildi). Mağazanın altında **Görsel kaynakları** sayfası yazar, lisans ve kaynak bağlantısını gösterir.
+- `kontrol.cmd` eksik fotoğrafları `docs/gorsel-listesi.txt` dosyasındaki adreslerden indirir.
+- `DukkanlarVeGorseller` migration'ı; dükkan ayrımı ve görsel testleri.
+
+### Değişti
+- Dükkan çalışanları yalnızca kendi dükkanının ürünlerini, satışlarını, siparişlerini ve raporlarını görür. Başka dükkanın kaydını okuma, değiştirme, silme ve satma girişimleri iş katmanında reddedilir.
+- Eski veritabanındaki ürünler, satışlar ve çalışanlar Telefoncu Merkez'e bağlanır.
+
 ## [0.2.0] - 2026-12-15
 
 ### Eklendi

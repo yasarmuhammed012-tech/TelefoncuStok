@@ -1,12 +1,22 @@
 @echo off
-REM Derler, gerekirse migration ekler ve testleri calistirir; ciktiyi kontrol.log dosyasina yazar.
+REM Eksik urun gorsellerini indirir, derler, gerekirse migration ekler ve testleri calistirir; ciktiyi kontrol.log dosyasina yazar.
 chcp 65001 >nul
 cd /d "%~dp0"
 REM Model degistiyse eklenecek yeni migration'in adi (her yeni degisiklikte farkli bir ad verin).
-set YENI_MIGRATION=MusteriSiparisleri
+set YENI_MIGRATION=DukkanlarVeGorseller
 (
 if exist vscode if not exist .vscode ren vscode .vscode
 if exist github if not exist .github ren github .github
+echo === eski yerel web sunucusu kapatiliyor ===
+taskkill /im TelefoncuStok.Web.exe /f
+echo === gorseller - Wikimedia Commons, docs\gorsel-listesi.txt ===
+for /f "usebackq tokens=1,2" %%a in ("docs\gorsel-listesi.txt") do (
+  if not exist "src\TelefoncuStok.Web\wwwroot\gorseller\%%a" (
+    echo indiriliyor: %%a
+    curl -fsSL -A "TelefoncuStok-ders-projesi/0.3 (github.com/yasarmuhammed012-tech/TelefoncuStok)" -o "src\TelefoncuStok.Web\wwwroot\gorseller\%%a" "%%b"
+  )
+)
+dir /b src\TelefoncuStok.Web\wwwroot\gorseller\*.jpg
 echo === dotnet ===
 dotnet --list-sdks
 dotnet tool restore

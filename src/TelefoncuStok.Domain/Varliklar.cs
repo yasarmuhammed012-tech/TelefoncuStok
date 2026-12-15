@@ -7,6 +7,18 @@ public enum Rol
     Musteri = 2,
 }
 
+// [KH-12a] PAZARYERI: her dukkanin kendi urunleri, satislari, siparisleri ve calisanlari vardir.
+public class Dukkan
+{
+    public const int Merkez = 1;
+    public const int DenizGsm = 2;
+
+    public int Id { get; set; }
+    public string Ad { get; set; } = "";
+    public string Aciklama { get; set; } = "";
+    public DateTime OlusturmaTarihi { get; set; }
+}
+
 public class Kullanici
 {
     public int Id { get; set; }
@@ -15,6 +27,8 @@ public class Kullanici
     public string ParolaHash { get; set; } = "";
     public Rol Rol { get; set; }
     public DateTime OlusturmaTarihi { get; set; }
+    // Calisanin dukkani; musterilerde bos.
+    public int? DukkanId { get; set; }
 
     // Dukkan calisani mi (yonetici ya da satici)? Musteriler magazayi kullanir.
     public bool PersonelMi => Rol is Rol.Yonetici or Rol.Satici;
@@ -29,6 +43,7 @@ public class Satis
     public int? UrunId { get; set; }
     public int? SiparisId { get; set; }
     public Siparis? Siparis { get; set; }
+    public int DukkanId { get; set; }
     public string UrunAdi { get; set; } = "";
     public string Kategori { get; set; } = "";
     public int Adet { get; set; }

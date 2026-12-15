@@ -103,7 +103,7 @@ public class SiparisTestleri
     {
         using var o = new TestOrtami();
         var katalog = o.S.Urunler.Katalog();
-        Assert.Equal(9, katalog.Count);
+        Assert.Equal(59, katalog.Count); // Telefoncu Merkez 9 + Deniz GSM 50
         Assert.DoesNotContain(typeof(KatalogUrunu).GetProperties(), p => p.Name.Contains("Alis"));
     }
 
@@ -125,7 +125,7 @@ public class SiparisTestleri
         o.MusteriGirisi();
         var sepet = SepetOlustur(t, 2);
 
-        var siparis = o.S.Siparis.SiparisVer(sepet, TestOrtami.Teslimat, TestOrtami.TestKarti);
+        var siparis = o.S.Siparis.SiparisVer(sepet, TestOrtami.Teslimat, TestOrtami.TestKarti).Single();
 
         Assert.True(sepet.BosMu);
         Assert.Equal(3, o.VeritabanindanOku(t.Id).StokAdedi);
@@ -192,7 +192,7 @@ public class SiparisTestleri
         using var o = new TestOrtami(demoVeri: false);
         var t = o.TelefonEkle();
         o.MusteriGirisi();
-        var siparis = o.S.Siparis.SiparisVer(SepetOlustur(t, 1), TestOrtami.Teslimat, TestOrtami.TestKarti);
+        var siparis = o.S.Siparis.SiparisVer(SepetOlustur(t, 1), TestOrtami.Teslimat, TestOrtami.TestKarti).Single();
         o.S.Kimlik.CikisYap();
 
         o.SaticiGirisi();
@@ -210,7 +210,7 @@ public class SiparisTestleri
         using var o = new TestOrtami(demoVeri: false);
         var t = o.TelefonEkle(stok: 5);
         o.MusteriGirisi();
-        var siparis = o.S.Siparis.SiparisVer(SepetOlustur(t, 2), TestOrtami.Teslimat, TestOrtami.TestKarti);
+        var siparis = o.S.Siparis.SiparisVer(SepetOlustur(t, 2), TestOrtami.Teslimat, TestOrtami.TestKarti).Single();
 
         o.S.Siparis.IptalEt(siparis.Id);
 
@@ -225,7 +225,7 @@ public class SiparisTestleri
         using var o = new TestOrtami(demoVeri: false);
         var t = o.TelefonEkle();
         o.MusteriGirisi();
-        var siparis = o.S.Siparis.SiparisVer(SepetOlustur(t, 1), TestOrtami.Teslimat, TestOrtami.TestKarti);
+        var siparis = o.S.Siparis.SiparisVer(SepetOlustur(t, 1), TestOrtami.Teslimat, TestOrtami.TestKarti).Single();
         o.S.Kimlik.CikisYap();
 
         o.S.KayitOl("Başka Müşteri", "baska@ornek.test", "Parola123", "Parola123");

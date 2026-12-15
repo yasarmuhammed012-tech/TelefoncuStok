@@ -22,7 +22,7 @@ public sealed class Sepet
     public bool BosMu => _kalemler.Count == 0;
 
     // Ayni urun tekrar eklenirse adedi artar. azamiAdet: o an stokta olan miktar.
-    public void Ekle(int urunId, string urunAdi, decimal birimFiyat, int adet, int azamiAdet)
+    public void Ekle(int urunId, string urunAdi, decimal birimFiyat, int adet, int azamiAdet, string dukkanAdi = "")
     {
         if (adet <= 0)
             throw new IsKuraliHatasi("Adet 0'dan büyük olmalı.");
@@ -31,7 +31,7 @@ public sealed class Sepet
         if (yeniAdet > azamiAdet)
             throw new IsKuraliHatasi($"Stokta yalnızca {azamiAdet} adet '{urunAdi}' var.");
         if (kalem is null)
-            _kalemler.Add(new SepetKalemi(urunId, urunAdi, birimFiyat, adet));
+            _kalemler.Add(new SepetKalemi(urunId, urunAdi, birimFiyat, adet, dukkanAdi));
         else
             kalem.Adet = yeniAdet;
     }
@@ -51,9 +51,10 @@ public sealed class Sepet
     public void Bosalt() => _kalemler.Clear();
 }
 
-public sealed class SepetKalemi(int urunId, string urunAdi, decimal birimFiyat, int adet)
+public sealed class SepetKalemi(int urunId, string urunAdi, decimal birimFiyat, int adet, string dukkanAdi = "")
 {
     public int UrunId { get; } = urunId;
+    public string DukkanAdi { get; } = dukkanAdi;
     public string UrunAdi { get; } = urunAdi;
     public decimal BirimFiyat { get; } = birimFiyat;
     public int Adet { get; internal set; } = adet;
@@ -61,9 +62,12 @@ public sealed class SepetKalemi(int urunId, string urunAdi, decimal birimFiyat, 
 }
 
 // [KH-11d] Musterinin verdigi siparis. Durum gecisleri sinifin kendi kurallaridir.
+// Sepette birden fazla dukkanin urunu varsa her dukkan icin ayri bir siparis olusur (KH-12d).
 public class Siparis
 {
     public int Id { get; set; }
+    public int DukkanId { get; set; }
+    public string DukkanAdi { get; set; } = "";
     public int MusteriId { get; set; }
     public string MusteriAdi { get; set; } = "";
     public DateTime Tarih { get; set; }

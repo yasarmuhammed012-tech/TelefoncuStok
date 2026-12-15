@@ -85,12 +85,12 @@ public class UctanUcaTestleri
 
         // 1) Ziyaretci vitrinden sepete ekler, sonra uye olur
         var sepet = new Sepet();
-        var kilif = o.S.Urunler.Katalog("şeffaf").Single();
+        var kilif = o.S.Urunler.Katalog("şeffaf", dukkanId: Dukkan.Merkez).Single();
         sepet.Ekle(kilif.Id, kilif.Ad, kilif.Fiyat, 2, kilif.Stok);
         o.S.KayitOl("Yeni Müşteri", "yeni@ornek.test", "Parola123", "Parola123");
 
         // 2) Siparis verir
-        var siparis = o.S.Siparis.SiparisVer(sepet, TestOrtami.Teslimat, TestOrtami.TestKarti);
+        var siparis = o.S.Siparis.SiparisVer(sepet, TestOrtami.Teslimat, TestOrtami.TestKarti).Single();
         Assert.Equal(698m, siparis.Toplam);
         o.S.Kimlik.CikisYap();
 

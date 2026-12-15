@@ -54,7 +54,7 @@ else
             <h3>Sipariş özeti</h3>
             @foreach (var k in Sepet.Kalemler)
             {
-                <div class="ozet-ust"><span>@k.Adet × @k.UrunAdi</span><b>@Arayuz.Para(k.Toplam)</b></div>
+                <div class="ozet-ust"><span>@k.Adet × @k.UrunAdi <span class="soluk">(@k.DukkanAdi)</span></span><b>@Arayuz.Para(k.Toplam)</b></div>
             }
             <div class="ozet-ust"><span>Kargo</span><b class="yesil">Ücretsiz</b></div>
             <div class="toplam">@Arayuz.Para(Sepet.Toplam)</div>
@@ -97,8 +97,8 @@ else
         StateHasChanged();
         await Task.Delay(600); // gercek bir odeme bekleniyormus gibi kisa bir an
 
-        Siparis? siparis = null;
-        var tamam = Dene(() => siparis = S.Siparis.SiparisVer(Sepet,
+        List<Siparis> olusan = [];
+        var tamam = Dene(() => olusan = S.Siparis.SiparisVer(Sepet,
             new TeslimatBilgisi(_adres, _telefon),
             new KartBilgisi(_kartSahibi, _kartNo, _ay, _yil, _cvc)));
         _bekliyor = false;
@@ -107,7 +107,9 @@ else
         if (!tamam)
             return;
 
-        Kabuk.Bildirim = $"Siparişin alındı (#{siparis!.Id}, {Arayuz.Para(siparis.Toplam)}). Durumunu bu sayfadan takip edebilirsin.";
+        Kabuk.Bildirim = olusan.Count == 1
+            ? $"Siparişin alındı (#{olusan[0].Id}, {olusan[0].DukkanAdi}, {Arayuz.Para(olusan[0].Toplam)}). Durumunu bu sayfadan takip edebilirsin."
+            : $"Siparişin {olusan.Count} dükkana ayrıldı: " + string.Join(", ", olusan.Select(x => $"#{x.Id} {x.DukkanAdi}")) + ". Her dükkan kendi siparişini hazırlar.";
         Kabuk.Git(App.Sayfa.Siparislerim);
     }
 }

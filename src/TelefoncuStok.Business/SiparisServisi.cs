@@ -58,6 +58,7 @@ public sealed class SiparisServisi(
     SiparisDeposu siparisler,
     UrunDeposu urunler,
     SatisDeposu satislar,
+    DukkanDeposu dukkanlar,
     UrunServisi urunServisi,
     OturumYoneticisi oturum,
     TimeProvider saat)
@@ -65,10 +66,12 @@ public sealed class SiparisServisi(
     // [KH-11d] SIPARIS AKISI
     //  1) Sepet, teslimat ve kart denetlenir (kart: DemoOdeme, para cekilmez)
     //  2) Her kalem icin urun guncel haliyle okunur ve stoktan dusulur (yetersizse hicbir sey yazilmaz)
-    //  3) Siparis + kalemleri + her kalem icin bir Satis kaydi TEK SaveChanges ile yazilir;
-    //     boylece online satislar da raporlarda gorunur
-    //  4) Sepet bosaltilir, stogu kritige inen urunler icin uyari olayi tetiklenir
-    public Siparis SiparisVer(Sepet sepet, TeslimatBilgisi teslimat, KartBilgisi kart)
+    //  3) [KH-12d] Kalemler dukkanlara gore gruplanir: her dukkan icin ayri bir siparis olusur,
+    //     cunku her dukkan kendi siparisini kendisi hazirlar ve kargolar
+    //  4) Siparisler + kalemleri + her kalem icin bir Satis kaydi TEK SaveChanges ile yazilir;
+    //     boylece online satislar da ilgili dukkanin raporlarinda gorunur
+    //  5) Sepet bosaltilir, stogu kritige inen urunler icin uyari olayi tetiklenir
+    public List<Siparis> SiparisVer(Sepet sepet, TeslimatBilgisi teslimat, KartBilgisi kart)
     {
         oturum.MusteriGerekli();
         if (sepet.BosMu)
@@ -83,19 +86,10 @@ public sealed class SiparisServisi(
 
         var simdi = saat.GetUtcNow().UtcDateTime;
         var odeme = DemoOdeme.Onayla(kart, simdi);
+        var dukkanAdlari = dukkanlar.Listele().ToDictionary(d => d.Id, d => d.Ad);
 
-        var siparis = new Siparis
-        {
-            MusteriId = oturum.KullaniciId,
-            MusteriAdi = oturum.AdSoyad,
-            Tarih = simdi,
-            Durum = SiparisDurumu.Alindi,
-            TeslimatAdresi = adres,
-            Telefon = telefon,
-            OdemeBilgisi = odeme,
-        };
+        var dukkanSiparisleri = new Dictionary<int, (Siparis Siparis, List<Satis> Satislar)>();
         var degisenler = new List<Urun>();
-        var yeniSatislar = new List<Satis>();
         try
         {
             foreach (var kalem in sepet.Kalemler)
@@ -105,17 +99,35 @@ public sealed class SiparisServisi(
                 urun.StokDusur(kalem.Adet);
                 degisenler.Add(urun);
 
+                if (!dukkanSiparisleri.TryGetValue(urun.DukkanId, out var grup))
+                {
+                    grup = (new Siparis
+                    {
+                        DukkanId = urun.DukkanId,
+                        DukkanAdi = dukkanAdlari.GetValueOrDefault(urun.DukkanId, ""),
+                        MusteriId = oturum.KullaniciId,
+                        MusteriAdi = oturum.AdSoyad,
+                        Tarih = simdi,
+                        Durum = SiparisDurumu.Alindi,
+                        TeslimatAdresi = adres,
+                        Telefon = telefon,
+                        OdemeBilgisi = odeme,
+                    }, new List<Satis>());
+                    dukkanSiparisleri[urun.DukkanId] = grup;
+                }
+
                 // Fiyat sepete eklendigi andaki degil, siparis anindaki guncel fiyattir.
-                siparis.Kalemler.Add(new SiparisKalemi
+                grup.Siparis.Kalemler.Add(new SiparisKalemi
                 {
                     UrunId = urun.Id,
                     UrunAdi = urun.DetayBilgisi(),
                     Adet = kalem.Adet,
                     BirimFiyat = urun.SatisFiyati,
                 });
-                yeniSatislar.Add(new Satis
+                grup.Satislar.Add(new Satis
                 {
                     UrunId = urun.Id,
+                    DukkanId = urun.DukkanId,
                     UrunAdi = urun.DetayBilgisi(),
                     Kategori = urun.Kategori,
                     Adet = kalem.Adet,
@@ -134,44 +146,46 @@ public sealed class SiparisServisi(
             throw;
         }
 
-        siparisler.Ekle(siparis, yeniSatislar); // [KH-11d] tek SaveChanges
+        siparisler.Ekle(dukkanSiparisleri.Values); // [KH-11d] tek SaveChanges
         sepet.Bosalt();
         foreach (var urun in degisenler)
             urunServisi.KritikStokDenetle(urun);
-        return siparis;
+        return dukkanSiparisleri.Values.Select(g => g.Siparis).ToList();
     }
 
-    // [KH-11f] Musterinin kendi siparisleri.
+    // [KH-11f] Musterinin kendi siparisleri (tum dukkanlardan).
     public List<Siparis> Siparislerim()
     {
         oturum.MusteriGerekli();
         return siparisler.Musterinin(oturum.KullaniciId);
     }
 
-    // [KH-11g] Dukkan: gelen tum siparisler.
-    public List<Siparis> TumSiparisler()
-    {
-        oturum.PersonelGerekli();
-        return siparisler.Tumu();
-    }
+    // [KH-11g] Dukkan: yalnizca kendi dukkanina gelen siparisler.
+    public List<Siparis> TumSiparisler() => siparisler.Dukkanin(oturum.CalisanDukkani());
 
     // [KH-11g] Dukkan: siparisi bir sonraki asamaya gecirir (Alindi -> Hazirlaniyor -> Kargoda -> Teslim edildi).
     public void Ilerlet(int siparisId)
     {
         oturum.PersonelGerekli();
         var siparis = siparisler.KalemleriyleBul(siparisId) ?? throw new IsKuraliHatasi("Sipariş bulunamadı.");
+        oturum.KendiDukkani(siparis.DukkanId);
         siparis.Ilerlet();
         siparisler.Kaydet();
     }
 
     // [KH-11h] Iptal: stoklar geri eklenir, siparise ait satis kayitlari silinir (raporlardan dusulur).
-    // Dukkan calisani her siparisi, musteri yalnizca kendi siparisini iptal edebilir.
+    // Dukkan calisani kendi dukkaninin siparisini, musteri yalnizca kendi siparisini iptal edebilir.
     public void IptalEt(int siparisId)
     {
         oturum.GirisGerekli();
         var siparis = siparisler.KalemleriyleBul(siparisId) ?? throw new IsKuraliHatasi("Sipariş bulunamadı.");
-        if (oturum.Rol == Rol.Musteri && siparis.MusteriId != oturum.KullaniciId)
-            throw new YetkisizErisimHatasi("Bu sipariş size ait değil.");
+        if (oturum.Rol == Rol.Musteri)
+        {
+            if (siparis.MusteriId != oturum.KullaniciId)
+                throw new YetkisizErisimHatasi("Bu sipariş size ait değil.");
+        }
+        else
+            oturum.KendiDukkani(siparis.DukkanId);
 
         siparis.IptalEt();
         foreach (var kalem in siparis.Kalemler)

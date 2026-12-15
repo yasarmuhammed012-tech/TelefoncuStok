@@ -16,12 +16,13 @@ else
     <div class="izgara sepet-izgara">
         <div class="kart tablo-kart">
             <table>
-                <thead><tr><th>Ürün</th><th class="sayi">Birim fiyat</th><th class="orta">Adet</th><th class="sayi">Tutar</th><th></th></tr></thead>
+                <thead><tr><th>Ürün</th><th>Dükkan</th><th class="sayi">Birim fiyat</th><th class="orta">Adet</th><th class="sayi">Tutar</th><th></th></tr></thead>
                 <tbody>
                     @foreach (var k in Sepet.Kalemler.ToList())
                     {
                         <tr>
                             <td>@k.UrunAdi</td>
+                            <td class="soluk">@k.DukkanAdi</td>
                             <td class="sayi">@Arayuz.Para(k.BirimFiyat)</td>
                             <td class="orta adet-kutu">
                                 <button class="kucuk-dugme" @onclick="() => AdetDegistir(k.UrunId, k.Adet - 1)">−</button>
@@ -40,6 +41,10 @@ else
             <div class="ozet-ust"><span>Ürünler (@Sepet.UrunSayisi adet)</span><b>@Arayuz.Para(Sepet.Toplam)</b></div>
             <div class="ozet-ust"><span>Kargo</span><b class="yesil">Ücretsiz</b></div>
             <div class="toplam">@Arayuz.Para(Sepet.Toplam)</div>
+            @if (DukkanSayisi > 1)
+            {
+                <p class="soluk kucuk">Sepetinde @DukkanSayisi dükkanın ürünü var; her dükkan kendi siparişini ayrı hazırlar ve gönderir.</p>
+            }
             <button class="birincil genis" @onclick="OdemeyeGec">Ödemeye geç</button>
             <button class="ikincil genis ust-bosluk" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Alışverişe devam et</button>
         </div>
@@ -47,6 +52,8 @@ else
 }
 
 @code {
+    private int DukkanSayisi => Sepet.Kalemler.Select(k => k.DukkanAdi).Distinct().Count();
+
     // Adet artarken guncel stok asilmasin diye vitrinden stok okunur.
     private void AdetDegistir(int urunId, int adet)
     {

@@ -19,7 +19,7 @@ public sealed class AnaForm : Form
     public AnaForm(Servisler servisler)
     {
         _s = servisler;
-        Text = "Telefoncu Stok Takip";
+        Text = $"Telefoncu Stok Takip — {servisler.Oturum.DukkanAdi}";
         Font = Tema.Govde;
         ForeColor = Tema.Metin;
         ClientSize = new Size(1280, 740);
@@ -41,7 +41,7 @@ public sealed class AnaForm : Form
             TextAlign = ContentAlignment.MiddleLeft,
             Padding = new Padding(20, 0, 0, 0),
         });
-        kenar.Controls.Add(KullaniciAlani(oturum.AdSoyad, oturum.Rol, cikis));
+        kenar.Controls.Add(KullaniciAlani(oturum.AdSoyad, oturum.Rol, oturum.DukkanAdi, cikis));
 
         Controls.Add(_icerik);
         Controls.Add(kenar);
@@ -93,13 +93,14 @@ public sealed class AnaForm : Form
         MessageBox.Show(this, "Stoğu kritik seviyede olan ürünler:\n\n" + liste, "Kritik stok", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
-    private static Panel KullaniciAlani(string adSoyad, Rol rol, Button cikis)
+    private static Panel KullaniciAlani(string adSoyad, Rol rol, string dukkanAdi, Button cikis)
     {
-        var alan = new Panel { Dock = DockStyle.Bottom, Height = 150, BackColor = Tema.KoyuAcik, Padding = new Padding(20, 14, 20, 14) };
+        var alan = new Panel { Dock = DockStyle.Bottom, Height = 172, BackColor = Tema.KoyuAcik, Padding = new Padding(20, 14, 20, 14) };
         cikis.Dock = DockStyle.Bottom;
         alan.Controls.Add(cikis);
         alan.Controls.Add(new Label { Text = UygulamaSurumu.Metin, Font = Tema.Kucuk, ForeColor = Tema.BirincilSoluk, Dock = DockStyle.Bottom, Height = 22 });
         alan.Controls.Add(new Label { Text = Arayuz.RolAdi(rol), Font = Tema.Kucuk, ForeColor = Tema.BirincilSoluk, Dock = DockStyle.Top, Height = 22 });
+        alan.Controls.Add(new Label { Text = "🏪 " + dukkanAdi, Font = Tema.KucukKalin, ForeColor = Color.White, Dock = DockStyle.Top, Height = 24, AutoEllipsis = true });
         alan.Controls.Add(new Label { Text = adSoyad, Font = Tema.KucukKalin, ForeColor = Color.White, Dock = DockStyle.Top, Height = 24, AutoEllipsis = true });
         return alan;
     }

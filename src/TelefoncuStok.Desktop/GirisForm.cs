@@ -10,7 +10,7 @@ public sealed class GirisForm : Form
         Text = "Telefoncu Stok - Giriş";
         Font = Tema.Govde;
         BackColor = Color.White;
-        ClientSize = new Size(800, 500);
+        ClientSize = new Size(800, 560);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -31,17 +31,27 @@ public sealed class GirisForm : Form
         form.Controls.Add(giris);
 
         // Demo hesaplar: tek tikla e-posta ve parola doldurulur.
-        var demo = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0) };
+        var demo = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0) };
         demo.Controls.Add(Tema.Etiket($"Demo hesaplar (parola {Demo.Parola}):", Tema.Kucuk, Tema.SolukMetin));
-        foreach (var (ad, adres) in new[] { ("Yönetici", Demo.Yonetici), ("Satıcı", Demo.Satici) })
+        foreach (var (dukkan, hesaplar) in new[]
         {
-            var baglanti = new LinkLabel { Text = ad, AutoSize = true, LinkColor = Tema.Birincil, Font = Tema.Kucuk, Margin = new Padding(8, 0, 0, 0) };
-            baglanti.LinkClicked += (_, _) =>
+            ("Telefoncu Merkez", new[] { ("Yönetici", Demo.Yonetici), ("Satıcı", Demo.Satici) }),
+            ("Deniz GSM", new[] { ("Yönetici", Demo.DenizYonetici), ("Satıcı", Demo.DenizSatici) }),
+        })
+        {
+            var satir = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 4, 0, 0) };
+            satir.Controls.Add(Tema.Etiket(dukkan + ":", Tema.Kucuk, Tema.Metin));
+            foreach (var (ad, adres) in hesaplar)
             {
-                eposta.Text = adres;
-                parola.Text = Demo.Parola;
-            };
-            demo.Controls.Add(baglanti);
+                var baglanti = new LinkLabel { Text = ad, AutoSize = true, LinkColor = Tema.Birincil, Font = Tema.Kucuk, Margin = new Padding(8, 0, 0, 0) };
+                baglanti.LinkClicked += (_, _) =>
+                {
+                    eposta.Text = adres;
+                    parola.Text = Demo.Parola;
+                };
+                satir.Controls.Add(baglanti);
+            }
+            demo.Controls.Add(satir);
         }
         form.Controls.Add(demo);
 

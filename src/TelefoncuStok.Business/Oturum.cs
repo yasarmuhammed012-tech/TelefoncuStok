@@ -11,13 +11,18 @@ public sealed class OturumYoneticisi
     public int KullaniciId { get; private set; }
     public string AdSoyad { get; private set; } = "";
     public Rol Rol { get; private set; }
+    // [KH-12c] Calisanin dukkani (musteride bos).
+    public int? DukkanId { get; private set; }
+    public string DukkanAdi { get; private set; } = "";
     public bool Acik => KullaniciId != 0;
 
-    public void Ac(int kullaniciId, string adSoyad, Rol rol)
+    public void Ac(int kullaniciId, string adSoyad, Rol rol, int? dukkanId = null, string dukkanAdi = "")
     {
         KullaniciId = kullaniciId;
         AdSoyad = adSoyad;
         Rol = rol;
+        DukkanId = dukkanId;
+        DukkanAdi = dukkanAdi;
     }
 
     public void Kapat()
@@ -25,6 +30,22 @@ public sealed class OturumYoneticisi
         KullaniciId = 0;
         AdSoyad = "";
         Rol = Rol.Satici;
+        DukkanId = null;
+        DukkanAdi = "";
+    }
+
+    // [KH-12c] Calisanin dukkani; her dukkan islemi bununla sinirlanir.
+    public int CalisanDukkani()
+    {
+        PersonelGerekli();
+        return DukkanId ?? throw new YetkisizErisimHatasi("Hesabınız bir dükkana bağlı değil.");
+    }
+
+    // Kayit baska bir dukkana aitse islem reddedilir (dukkanlar birbirinin verisini goremez).
+    public void KendiDukkani(int kayitDukkanId)
+    {
+        if (kayitDukkanId != CalisanDukkani())
+            throw new YetkisizErisimHatasi("Bu kayıt sizin dükkanınıza ait değil.");
     }
 
     public void GirisGerekli()
@@ -82,7 +103,7 @@ public static class ParolaHasleyici
 }
 
 // [KH-01d] Giris ve cikis.
-public sealed class KimlikServisi(KullaniciDeposu kullanicilar, OturumYoneticisi oturum)
+public sealed class KimlikServisi(KullaniciDeposu kullanicilar, DukkanDeposu dukkanlar, OturumYoneticisi oturum)
 {
     public const string HataliGiris = "E-posta veya parola hatalı.";
 
@@ -100,7 +121,8 @@ public sealed class KimlikServisi(KullaniciDeposu kullanicilar, OturumYoneticisi
         if (kullanici is null || !dogru)
             throw new IsKuraliHatasi(HataliGiris);
 
-        oturum.Ac(kullanici.Id, kullanici.AdSoyad, kullanici.Rol);
+        var dukkan = kullanici.DukkanId is int id ? dukkanlar.Getir(id) : null;
+        oturum.Ac(kullanici.Id, kullanici.AdSoyad, kullanici.Rol, kullanici.DukkanId, dukkan?.Ad ?? "");
     }
 
     public void CikisYap() => oturum.Kapat();

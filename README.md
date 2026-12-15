@@ -1,12 +1,12 @@
 # Telefoncu Stok Takip
 
-Telefon ve aksesuar dükkanı için stok ve satış takip uygulaması. Masaüstü (Windows Forms) ve web (Blazor, tarayıcıda) sürümü vardır. İki sürüm de **aynı iş katmanını** kullanır.
+Telefon ve aksesuar dükkanları için stok, satış ve online sipariş uygulaması. Birden fazla dükkan aynı sitede satış yapabilir (pazaryeri). Masaüstü (Windows Forms) ve web (Blazor, tarayıcıda) sürümü vardır. İki sürüm de **aynı iş katmanını** kullanır.
 
 **Ders:** Nesne Tabanlı Programlama
 
 **Canlı demo (web):** https://yasarmuhammed012-tech.github.io/TelefoncuStok/
 
-**Güncel sürüm:** `v0.2.0` ([değişiklikler](CHANGELOG.md))
+**Güncel sürüm:** `v0.3.0` ([değişiklikler](CHANGELOG.md))
 
 ## Teknoloji
 
@@ -21,6 +21,8 @@ Telefon ve aksesuar dükkanı için stok ve satış takip uygulaması. Masaüst�
 
 ## Özellikler
 
+- **Dükkanlar (pazaryeri):** Telefoncu Merkez ve Deniz GSM. Her dükkanın çalışanı yalnızca kendi ürünlerini, satışlarını, siparişlerini ve raporlarını görür. Müşteri tüm dükkanlardan alışveriş yapar; sepetteki ürünler dükkan başına ayrı siparişe bölünür.
+- **Deniz GSM iPhone kataloğu:** iPhone 11'den 18 Pro Max'e kadar düz, Pro ve Pro Max modeller ve her birinin kılıfı, vitrinde görselleriyle.
 - **Giriş ve roller:** Yönetici ürün ekler, düzenler, siler, stok girişi yapar ve raporları görür. Satıcı dükkanda satış yapar. Müşteri web mağazasından sipariş verir.
 - **Müşteri mağazası (web):** Herkes vitrini gezebilir; sepete ekleyip üye olarak ya da giriş yaparak sipariş verir, siparişlerini takip eder ve hazırlanmadan iptal edebilir. Ödeme **demodur**: kart formu denetlenir ama para çekilmez (test kartı `4242 4242 4242 4242`).
 - **Siparişler (dükkan):** Gelen siparişler web ve masaüstünde listelenir; Alındı → Hazırlanıyor → Kargoda → Teslim edildi diye ilerletilir. İptalde stok geri eklenir.
@@ -53,11 +55,13 @@ VS Code görevleri (**Terminal → Run Task**): `derle`, `test`, `masaustu: cali
 
 ### Demo hesaplar
 
-| Rol | E-posta | Parola |
-| --- | --- | --- |
-| Yönetici | `yonetici@ornek.test` | `Demo1234` |
-| Satıcı | `satici@ornek.test` | `Demo1234` |
-| Müşteri | `musteri@ornek.test` | `Demo1234` |
+| Dükkan | Rol | E-posta | Parola |
+| --- | --- | --- | --- |
+| Telefoncu Merkez | Yönetici | `yonetici@ornek.test` | `Demo1234` |
+| Telefoncu Merkez | Satıcı | `satici@ornek.test` | `Demo1234` |
+| Deniz GSM | Yönetici | `deniz.yonetici@ornek.test` | `Demo1234` |
+| Deniz GSM | Satıcı | `deniz.satici@ornek.test` | `Demo1234` |
+| — | Müşteri | `musteri@ornek.test` | `Demo1234` |
 
 Giriş ekranındaki demo hesap düğmeleri bilgileri kendisi doldurur. Müşteri hesabı yalnızca web mağazasında kullanılır; mağazadan yeni üye de olunabilir.
 
@@ -67,7 +71,7 @@ Masaüstü veritabanı `%LOCALAPPDATA%\TelefoncuStok\stok.db` dosyasında tutulu
 
 ```
 src/
-  TelefoncuStok.Domain     Varlıklar: Urun (abstract) → Telefon, Aksesuar (abstract) → Kilif, SarjAleti, Kulaklik; Satis, Kullanici, Sepet, Siparis
+  TelefoncuStok.Domain     Varlıklar: Dukkan, Urun (abstract) → Telefon, Aksesuar (abstract) → Kilif, SarjAleti, Kulaklik; Satis, Kullanici, Sepet, Siparis
   TelefoncuStok.Data       EF Core: StokDbContext, depolar (Depo<T>), migration'lar, demo veri
   TelefoncuStok.Business   İş kuralları: KimlikServisi, UrunServisi, SatisServisi, SiparisServisi, DemoOdeme, RaporServisi, Servisler
   TelefoncuStok.Desktop    Windows Forms arayüzü
@@ -85,3 +89,7 @@ dotnet test
 ```
 
 Uçtan uca testler her senaryoyu hem SQLite (masaüstü) hem bellek içi veritabanında (web) çalıştırır. Böylece iki sürümün aynı kodla doğru çalıştığı görülür.
+
+## Görsel kaynakları
+
+Telefon fotoğrafları [Wikimedia Commons](https://commons.wikimedia.org/)'taki özgür lisanslı eserlerdir (CC BY-SA 4.0, CC BY 2.0 ve CC0). Her fotoğrafın yazarı, lisansı ve kaynak sayfası `src/TelefoncuStok.Data/GorselKaynaklari.cs` dosyasında ve sitedeki **Görsel kaynakları** sayfasında yazılıdır. Fotoğraflar Commons'un 500 piksellik kopyalarıdır, başka değişiklik yapılmamıştır. Kılıf çizimleri (`kilif-iphone-*.svg`) bu proje için hazırlanmıştır. Apple ve iPhone, Apple Inc.'in ticari markalarıdır; projenin Apple ile bağlantısı yoktur.
