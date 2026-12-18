@@ -57,6 +57,19 @@ public sealed class RaporServisi(UrunDeposu urunler, SatisDeposu satislar, UrunS
         return gunler;
     }
 
+    // [KH-16d] Vitrindeki "Cok satanlar" seridi: son 30 gunde tum dukkanlarda en cok satilan, stokta olan urunler.
+    // Herkese aciktir ama satis adedi disari verilmez; yalnizca siralama kullanilir.
+    public List<KatalogUrunu> VitrinCokSatanlar(int adet = 12, int gun = 30)
+    {
+        var bit = Bugun();
+        var adetler = satislar.UrunAdetleri(UtcBaslangic(bit.AddDays(-(gun - 1))), UtcBaslangic(bit.AddDays(1)));
+        return urunServisi.Katalog()
+            .Where(u => u.StoktaVar && adetler.ContainsKey(u.Id))
+            .OrderByDescending(u => adetler[u.Id]).ThenBy(u => u.Fiyat)
+            .Take(adet)
+            .ToList();
+    }
+
     // [KH-14c] Urun karliligi ve satis performansi. Yonetici ve satici gorebilir (yalnizca kendi dukkani).
     // Son "gun" gunde her urunden kac adet satildi, ne kadar ciro ve kar getirdi; kar yuzdesi urunden gelir.
     public List<UrunPerformansi> UrunPerformanslari(UrunFiltresi filtre, int gun = 30)

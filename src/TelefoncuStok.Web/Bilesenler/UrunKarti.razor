@@ -1,0 +1,86 @@
+@* [KH-16a] Tek urun karti: vitrin seritlerinde, liste sayfasinda, favorilerde ve urun detayinda kullanilir. *@
+@inject Sepet Sepet
+@inject Favoriler Favoriler
+
+<article class="urun-kart @(Urun.StoktaVar ? null : "tukendi")" @onclick="Ac">
+    <div class="urun-gorsel @(Urun.Gorsel is null ? null : "resimli")">
+        @if (Urun.Gorsel is null)
+        {
+            <span class="simge">@Arayuz.Simge(Urun.Kategori)</span>
+        }
+        else
+        {
+            <img src="@Urun.Gorsel" alt="@Urun.Marka @Urun.Ad" loading="lazy" />
+        }
+        <div class="rozetler">
+            @if (CokSatan)
+            {
+                <span class="rozet-etiket cok-satan">🔥 Çok satan</span>
+            }
+            @if (!Urun.StoktaVar)
+            {
+                <span class="rozet-etiket tukendi-rozet">Tükendi</span>
+            }
+            else if (Urun.Stok <= 3)
+            {
+                <span class="rozet-etiket son-urun">Son @Urun.Stok ürün</span>
+            }
+        </div>
+        <button class="favori-dugme @(Favoride ? "secili" : null)" title="@(Favoride ? "Favorilerden çıkar" : "Favorilere ekle")"
+                @onclick="FavoriDegistir" @onclick:stopPropagation>@(Favoride ? "♥" : "♡")</button>
+    </div>
+    <div class="kart-govde">
+        <span class="kart-dukkan">🏪 @Urun.DukkanAdi</span>
+        <h3 class="kart-ad"><b>@Urun.Marka</b> @Urun.Ad</h3>
+        <p class="kart-ozellik">@Ozellik</p>
+        <div class="kart-alt">
+            <b class="fiyat">@Arayuz.Para(Urun.Fiyat)</b>
+        </div>
+        <button class="sepete-ekle @(SepettekiAdet > 0 ? "sepette" : null)" disabled="@(!Urun.StoktaVar)"
+                @onclick="SepeteEkle" @onclick:stopPropagation>
+            @(Urun.StoktaVar ? (SepettekiAdet > 0 ? $"✓ Sepette ({SepettekiAdet}) · bir tane daha" : "Sepete ekle") : "Stokta yok")
+        </button>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public KatalogUrunu Urun { get; set; } = default!;
+    [Parameter] public bool CokSatan { get; set; }
+    [CascadingParameter] public App Kabuk { get; set; } = default!;
+
+    private bool Favoride => Favoriler.Iceriyor(Urun.Id);
+    private int SepettekiAdet => Sepet.Kalemler.FirstOrDefault(k => k.UrunId == Urun.Id)?.Adet ?? 0;
+
+    // Detay metninden "Marka Ad" kismi atilir; geriye teknik ozellikler kalir.
+    private string Ozellik
+    {
+        get
+        {
+            var bas = $"{Urun.Marka} {Urun.Ad}".Trim();
+            var detay = Urun.Detay.StartsWith(bas) ? Urun.Detay[bas.Length..].TrimStart(' ', '-') : Urun.Detay;
+            return detay.Length == 0 ? Urun.Kategori : detay;
+        }
+    }
+
+    private void Ac() => Kabuk.UrunuAc(Urun.Id);
+
+    // [KH-11a] Sepete ekle: sepetteki adet stoktan fazla olamaz (kural Sepet sinifinda).
+    private void SepeteEkle()
+    {
+        try
+        {
+            Sepet.Ekle(Urun.Id, $"{Urun.Marka} {Urun.Ad}".Trim(), Urun.Fiyat, 1, Urun.Stok, Urun.DukkanAdi);
+            Kabuk.Bildir($"{Urun.Marka} {Urun.Ad} sepete eklendi. Sepette {Sepet.UrunSayisi} ürün var.");
+        }
+        catch (IsKuraliHatasi h)
+        {
+            Kabuk.Bildir(h.Message, hata: true);
+        }
+    }
+
+    private void FavoriDegistir()
+    {
+        var eklendi = Favoriler.Degistir(Urun.Id);
+        Kabuk.Bildir(eklendi ? $"{Urun.Ad} favorilere eklendi." : $"{Urun.Ad} favorilerden çıkarıldı.");
+    }
+}

@@ -2,7 +2,7 @@
 
 Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?" gibi soruları cevaplamak için hazırlandı. Her işlem için bir butona basıldığı andan veritabanına yazılana kadar **çalışan kodlar sırayla** listelenir.
 
-- **Dosya:satır** sütunu kodun yerini gösterir. Yollar `src/TelefoncuStok.` klasöründen sonrasıdır: `Business/UrunServisi.cs:119` = `src/TelefoncuStok.Business/UrunServisi.cs` dosyasının 119. satırı.
+- **Dosya:satır** sütunu kodun yerini gösterir. Yollar `src/TelefoncuStok.` klasöründen sonrasıdır: `Business/UrunServisi.cs:178` = `src/TelefoncuStok.Business/UrunServisi.cs` dosyasının 119. satırı.
 - **Çalışan kod** sütunu o satırdaki kodun kendisidir.
 - VS Code'da bir satıra gitmek için **Ctrl+P** ile dosya adını yaz, sonuna `:119` ekle (örnek: `UrunServisi.cs:119`).
 - Kodda `[KH-04c]` gibi etiketler var. **Ctrl+Shift+F** ile `KH-04` aratınca bir akışın geçtiği bütün yerler çıkar.
@@ -51,18 +51,18 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | Demo ürünleri ve hesapları kim ekler? | `VeriTohumlayici.Tohumla()` | `Data/VeriTohumlayici.cs:17` |
 | Giriş yapmayı kim kontrol eder? | `KimlikServisi.GirisYap()` | `Business/Oturum.cs:114` |
 | Parola nasıl saklanır? | `ParolaHasleyici.Hashle()` (PBKDF2) | `Business/Oturum.cs:86` |
-| **Yeni ürünü hangi kod ekler?** | `UrunServisi.Ekle()` → `Depo<T>.Ekle()` | `Business/UrunServisi.cs:119`, `Data/Depolar.cs:17` |
-| Kategoriye göre doğru sınıfı kim üretir? | `UrunFabrikasi.Olustur()` | `Domain/Urunler.cs:168` |
-| Ürünü kim günceller? | `UrunServisi.Guncelle()` → `UrunDeposu.Guncelle()` | `Business/UrunServisi.cs:130`, `Data/Depolar.cs:62` |
-| Ürünü kim siler? | `UrunServisi.Sil()` → `Depo<T>.Sil()` | `Business/UrunServisi.cs:142`, `Data/Depolar.cs:28` |
-| Stok girişini (mal kabulü) kim yapar? | `UrunServisi.StokGirisi()` → `Urun.StokEkle()` | `Business/UrunServisi.cs:151`, `Domain/Urunler.cs:95` |
+| **Yeni ürünü hangi kod ekler?** | `UrunServisi.Ekle()` → `Depo<T>.Ekle()` | `Business/UrunServisi.cs:178`, `Data/Depolar.cs:17` |
+| Kategoriye göre doğru sınıfı kim üretir? | `UrunFabrikasi.Olustur()` | `Domain/Urunler.cs:195` |
+| Ürünü kim günceller? | `UrunServisi.Guncelle()` → `UrunDeposu.Guncelle()` | `Business/UrunServisi.cs:189`, `Data/Depolar.cs:62` |
+| Ürünü kim siler? | `UrunServisi.Sil()` → `Depo<T>.Sil()` | `Business/UrunServisi.cs:201`, `Data/Depolar.cs:28` |
+| Stok girişini (mal kabulü) kim yapar? | `UrunServisi.StokGirisi()` → `Urun.StokEkle()` | `Business/UrunServisi.cs:210`, `Domain/Urunler.cs:95` |
 | Satışı kim yapar? | `SatisServisi.SatisYap()` | `Business/SatisServisi.cs:19` |
 | Satışta stok nerede düşer? | `Urun.StokDusur()` | `Domain/Urunler.cs:85` |
-| Zararına fiyatı kim engeller? | `UrunServisi.KurallariDenetle()` | `Business/UrunServisi.cs:173` |
+| Zararına fiyatı kim engeller? | `UrunServisi.KurallariDenetle()` | `Business/UrunServisi.cs:232` |
 | Satıcının maliyet altı satışını kim engeller? | `SatisServisi.SatisYap()` içindeki kontrol | `Business/SatisServisi.cs:29` |
-| Kritik stok uyarısını kim verir? | `KritikStokDenetle()` olayı tetikler, `AnaForm.KritikStokOlustu()` gösterir | `Business/UrunServisi.cs:167`, `Desktop/AnaForm.cs:77` |
+| Kritik stok uyarısını kim verir? | `KritikStokDenetle()` olayı tetikler, `AnaForm.KritikStokOlustu()` gösterir | `Business/UrunServisi.cs:226`, `Desktop/AnaForm.cs:77` |
 | Bir ürün ne zaman "kritik" sayılır? | `Urun.KritikMi` (stok ≤ kritik seviye) | `Domain/Urunler.cs:70` |
-| Arama nerede yapılır? | `UrunServisi.Filtrele()` | `Business/UrunServisi.cs:96` |
+| Arama nerede yapılır? | `UrunServisi.Filtrele()` | `Business/UrunServisi.cs:155` |
 | Raporları kim hesaplar? | `RaporServisi.Ozet()` ve diğerleri | `Business/RaporServisi.cs:31` |
 | Kim hangi işlemi yapabilir (yetki)? | `OturumYoneticisi.YoneticiGerekli()` vb. | `Business/Oturum.cs:72` |
 | Bir dükkan başka dükkanın verisini neden göremez? | `OturumYoneticisi.KendiDukkani()` | `Business/Oturum.cs:45` |
@@ -70,15 +70,19 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | Sepete eklemeyi kim yapar? | `Sepet.Ekle()` | `Domain/Siparisler.cs:25` |
 | Siparişi kim oluşturur? | `SiparisServisi.SiparisVer()` | `Business/SiparisServisi.cs:74` |
 | Kart (demo) nerede denetlenir? | `DemoOdeme.Onayla()` | `Business/SiparisServisi.cs:19` |
-| Sipariş durumunu kim ilerletir? | `SiparisServisi.Ilerlet()` → `Siparis.Ilerlet()` | `Business/SiparisServisi.cs:167`, `Domain/Siparisler.cs:88` |
+| Sipariş durumunu kim ilerletir? | `SiparisServisi.Ilerlet()` → `Siparis.Ilerlet()` | `Business/SiparisServisi.cs:167`, `Domain/Siparisler.cs:111` |
 | Sipariş iptalinde stok nasıl geri gelir? | `SiparisServisi.IptalEt()` → `Urun.StokEkle()` | `Business/SiparisServisi.cs:178` |
 | Veritabanına yazma tek yerden mi olur? | Evet: `Depo<T>.Kaydet()` → `SaveChanges()` | `Data/Depolar.cs:39` |
-| Hata mesajı ekrana nasıl gelir? | `Dene()` hatayı yakalar | `Desktop/Arayuz.cs:11`, `Web/Arayuz.cs:134` |
-| **Çalışan ürünleri nasıl filtreler?** | `UrunServisi.Listele(UrunFiltresi)` | `Business/UrunServisi.cs:36` |
+| Hata mesajı ekrana nasıl gelir? | `Dene()` hatayı yakalar | `Desktop/Arayuz.cs:11`, `Web/Arayuz.cs:145` |
+| **Çalışan ürünleri nasıl filtreler?** | `UrunServisi.Listele(UrunFiltresi)` | `Business/UrunServisi.cs:44` |
 | **Bir üründe yüzde kaç kâr kalır?** | `Urun.KarYuzdesi` | `Domain/Urunler.cs:76` |
-| **Hangi üründen kaç adet satıldı (en çok satan)?** | `RaporServisi.UrunPerformanslari()` | `Business/RaporServisi.cs:62` |
-| Müşteri vitrini nasıl filtrelenir (marka, fiyat, stok)? | `UrunServisi.Katalog(KatalogFiltresi)` | `Business/UrunServisi.cs:71` |
-| Ürün görseli nereden gelir? | `Urun.Gorsel` alanı, vitrinde `<img>` | `Domain/Urunler.cs:57`, `Web/Sayfalar/MagazaSayfasi.razor:148` |
+| **Hangi üründen kaç adet satıldı (en çok satan)?** | `RaporServisi.UrunPerformanslari()` | `Business/RaporServisi.cs:75` |
+| Müşteri vitrini nasıl filtrelenir (marka, fiyat, stok)? | `UrunServisi.Katalog(KatalogFiltresi)` | `Business/UrunServisi.cs:130` |
+| **Ürün detay sayfasını kim hazırlar?** | `UrunServisi.Detay()` | `Business/UrunServisi.cs:79` |
+| Telefona uyumlu kılıflar nasıl bulunur? | `Detay()` içinde `UyumluModel` eşleşmesi | `Business/UrunServisi.cs:91` |
+| Favorilere ekleme nerede? | `Favoriler.Degistir()` | `Domain/Siparisler.cs:66` |
+| Üstteki arama ve kategori menüsü nereye gider? | `App.MagazayaGit()` | `Web/App.razor:205` |
+| Ürün görseli nereden gelir? | `Urun.Gorsel` alanı, vitrinde `<img>` | `Domain/Urunler.cs:57`, `Web/Bilesenler/UrunKarti.razor:13` |
 
 ---
 
@@ -113,7 +117,7 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | 4 | `Business/Oturum.cs:120` | `var dogru = ParolaHasleyici.Dogrula(parola, kullanici?.ParolaHash ?? SahteOzet.Value);` | Parolayı kayıtlı özetle karşılaştırır (parola açık yazılmaz) |
 | 5 | `Business/Oturum.cs:122` | `throw new IsKuraliHatasi(HataliGiris);` | Yanlışsa "E-posta veya parola hatalı." |
 | 6 | `Business/Oturum.cs:125` | `oturum.Ac(kullanici.Id, kullanici.AdSoyad, kullanici.Rol, kullanici.DukkanId, dukkan?.Ad ?? "");` | Doğruysa oturumu açar: rol ve dükkan buraya yazılır |
-| 7 | `Web/App.razor:139` | `public void GirisYapildi()` | Web: çalışan yönetim paneline, müşteri mağazaya gider |
+| 7 | `Web/App.razor:274` | `public void GirisYapildi()` | Web: çalışan yönetim paneline, müşteri mağazaya gider |
 
 ### 3.3 Ürün listesi ve arama `[KH-02]` `[KH-03]`
 
@@ -121,10 +125,10 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | --- | --- | --- | --- |
 | 1a | `Desktop/UrunlerSekmesi.cs:54` | `_arama.TextChanged += (_, _) => Yenile();` | Masaüstü: her harf yazılınca liste yenilenir |
 | 1b | `Web/Sayfalar/UrunlerSayfasi.razor:242` | `_liste = S.Rapor.UrunPerformanslari(new UrunFiltresi(` | Web: liste yenileme (filtreler ve kâr bilgisiyle, bkz. 3.16) |
-| 2 | `Business/UrunServisi.cs:32` | `public List<Urun> Listele(string? arama = null, string? kategori = null) =>` | Servis |
-| 3 | `Business/UrunServisi.cs:33` | `Filtrele(depo.Dukkanin(oturum.CalisanDukkani()), arama, kategori);` | Yalnızca giriş yapanın dükkanının ürünleri alınır |
+| 2 | `Business/UrunServisi.cs:40` | `public List<Urun> Listele(string? arama = null, string? kategori = null) =>` | Servis |
+| 3 | `Business/UrunServisi.cs:41` | `Filtrele(depo.Dukkanin(oturum.CalisanDukkani()), arama, kategori);` | Yalnızca giriş yapanın dükkanının ürünleri alınır |
 | 4 | `Data/Depolar.cs:56` | `public List<Urun> Dukkanin(int dukkanId) =>` | Veritabanından o dükkanın ürünleri |
-| 5 | `Business/UrunServisi.cs:96` | `private static List<Urun> Filtrele(List<Urun> urunler, string? arama, string? kategori)` | Ad, marka, uyumlu modele göre Türkçe harf duyarsız arama ve sıralama |
+| 5 | `Business/UrunServisi.cs:155` | `private static List<Urun> Filtrele(List<Urun> urunler, string? arama, string? kategori)` | Ad, marka, uyumlu modele göre Türkçe harf duyarsız arama ve sıralama |
 | 6 | `Desktop/UrunlerSekmesi.cs:119` | `if (u.KritikMi)` | Masaüstü: kritik ürün satırı kırmızı boyanır |
 
 ### 3.4 Yeni ürün ekleme `[KH-04]` (yalnızca yönetici)
@@ -150,24 +154,24 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | 3 | `Web/Sayfalar/UrunlerSayfasi.razor:121` | `@if (_taslak.Kategori == Kategoriler.Telefon)` | Kategoriye göre alanlar görünür |
 | 4 | `Web/Sayfalar/UrunlerSayfasi.razor:145` | `<button class="birincil" @onclick="Kaydet">Kaydet</button>` | "Kaydet" butonu |
 | 5 | `Web/Sayfalar/UrunlerSayfasi.razor:293` | `kayit = taslak.Urune();` | Taslaktan nesne oluşturulur |
-| 6 | `Web/Arayuz.cs:100` | `var u = UrunFabrikasi.Olustur(Kategori);` | Fabrika, doğru sınıfı üretir |
+| 6 | `Web/Arayuz.cs:110` | `var u = UrunFabrikasi.Olustur(Kategori);` | Fabrika, doğru sınıfı üretir |
 | 7 | `Web/Sayfalar/UrunlerSayfasi.razor:295` | `S.Urunler.Ekle(kayit);` | Servise gönderilir → **ortak adımlar** |
 
 **Ortak adımlar (iki sürüm aynı)**
 
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
-| 8 | `Domain/Urunler.cs:168` | `public static Urun Olustur(string kategori) => kategori switch` | "Telefon" → `new Telefon()`, "Kılıf" → `new Kilif()`… |
-| 9 | `Business/UrunServisi.cs:119` | `public Urun Ekle(Urun urun)` | **Yeni ürünü ekleyen servis metodu** |
-| 10 | `Business/UrunServisi.cs:121` | `oturum.YoneticiGerekli();` | Yönetici değilse durur: "Bu işlemi yalnızca yönetici yapabilir." |
-| 11 | `Business/UrunServisi.cs:122` | `KurallariDenetle(urun);` | Kurallar denetlenir |
-| 12 | `Business/UrunServisi.cs:175` | `if (urun.SatisFiyati < urun.AlisFiyati)` | Kural 1: satış fiyatı alıştan düşük olamaz |
-| 13 | `Business/UrunServisi.cs:177` | `if (urun is Telefon t && (t.DepolamaGb <= 0 \|\| t.RamGb <= 0))` | Kural 2: telefonda depolama ve RAM zorunlu |
-| 14 | `Business/UrunServisi.cs:123` | `urun.DukkanId = oturum.CalisanDukkani();` | Ürün, ekleyen yöneticinin dükkanına bağlanır |
-| 15 | `Business/UrunServisi.cs:124` | `depo.Ekle(urun);` | Depoya verilir |
+| 8 | `Domain/Urunler.cs:195` | `public static Urun Olustur(string kategori) => kategori switch` | "Telefon" → `new Telefon()`, "Kılıf" → `new Kilif()`… |
+| 9 | `Business/UrunServisi.cs:178` | `public Urun Ekle(Urun urun)` | **Yeni ürünü ekleyen servis metodu** |
+| 10 | `Business/UrunServisi.cs:180` | `oturum.YoneticiGerekli();` | Yönetici değilse durur: "Bu işlemi yalnızca yönetici yapabilir." |
+| 11 | `Business/UrunServisi.cs:181` | `KurallariDenetle(urun);` | Kurallar denetlenir |
+| 12 | `Business/UrunServisi.cs:234` | `if (urun.SatisFiyati < urun.AlisFiyati)` | Kural 1: satış fiyatı alıştan düşük olamaz |
+| 13 | `Business/UrunServisi.cs:236` | `if (urun is Telefon t && (t.DepolamaGb <= 0 \|\| t.RamGb <= 0))` | Kural 2: telefonda depolama ve RAM zorunlu |
+| 14 | `Business/UrunServisi.cs:182` | `urun.DukkanId = oturum.CalisanDukkani();` | Ürün, ekleyen yöneticinin dükkanına bağlanır |
+| 15 | `Business/UrunServisi.cs:183` | `depo.Ekle(urun);` | Depoya verilir |
 | 16 | `Data/Depolar.cs:19` | `Db.Set<T>().Add(varlik);` | EF Core'a "yeni kayıt" olarak eklenir |
 | 17 | `Data/Depolar.cs:43` | `Db.SaveChanges();` | **Veritabanına yazılır (INSERT)** |
-| 18 | `Business/UrunServisi.cs:125` | `KritikStokDenetle(urun);` | Stok kritikse uyarı olayı tetiklenir (bkz. 3.9) |
+| 18 | `Business/UrunServisi.cs:184` | `KritikStokDenetle(urun);` | Stok kritikse uyarı olayı tetiklenir (bkz. 3.9) |
 
 > Ad alanının boş olmaması gibi kurallar nesnenin kendi içindedir. `Domain/Urunler.cs` dosyasında `Ad` özelliğinin `set` bloğu boş adı reddeder (kapsülleme).
 
@@ -179,8 +183,8 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | 1b | `Web/Sayfalar/UrunlerSayfasi.razor:276` | `_taslak = UrunTaslagi.Olustur(u);` | Web: "Düzenle" |
 | 2a | `Desktop/UrunForm.cs:182` | `_urunler.Guncelle(urun);` | Kaydet (masaüstü) |
 | 2b | `Web/Sayfalar/UrunlerSayfasi.razor:297` | `S.Urunler.Guncelle(kayit);` | Kaydet (web) |
-| 3 | `Business/UrunServisi.cs:130` | `public void Guncelle(Urun urun)` | Servis: yönetici mi, kurallar uygun mu |
-| 4 | `Business/UrunServisi.cs:135` | `oturum.KendiDukkani(mevcut.DukkanId);` | Başka dükkanın ürünüyse reddedilir |
+| 3 | `Business/UrunServisi.cs:189` | `public void Guncelle(Urun urun)` | Servis: yönetici mi, kurallar uygun mu |
+| 4 | `Business/UrunServisi.cs:194` | `oturum.KendiDukkani(mevcut.DukkanId);` | Başka dükkanın ürünüyse reddedilir |
 | 5 | `Data/Depolar.cs:62` | `public void Guncelle(Urun yeni)` | Depo |
 | 6 | `Data/Depolar.cs:66` | `throw new IsKuraliHatasi("Ürünün kategorisi değiştirilemez.");` | Telefon kılıfa dönüştürülemez |
 | 7 | `Data/Depolar.cs:69` | `Db.Entry(mevcut).CurrentValues.SetValues(yeni);` | Yeni değerler kayda aktarılır, sonra `Kaydet()` (UPDATE) |
@@ -191,7 +195,7 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | --- | --- | --- | --- |
 | 1a | `Desktop/UrunlerSekmesi.cs:183` | `if (cevap == DialogResult.Yes && Arayuz.Dene(() => _s.Urunler.Sil(u.Id)))` | Masaüstü: onay sorulur, "Evet" ise silinir |
 | 1b | `Web/Sayfalar/UrunlerSayfasi.razor:325` | `if (!Dene(() => S.Urunler.Sil(id)))` | Web: "Sil → Evet" |
-| 2 | `Business/UrunServisi.cs:142` | `public void Sil(int id)` | Yönetici mi, kendi dükkanının ürünü mü |
+| 2 | `Business/UrunServisi.cs:201` | `public void Sil(int id)` | Yönetici mi, kendi dükkanının ürünü mü |
 | 3 | `Data/Depolar.cs:30` | `Db.Set<T>().Remove(varlik);` | Kayıt silinir (DELETE). Geçmiş satışlar kalır, `UrunId` boşalır |
 
 ### 3.7 Stok girişi (mal kabulü) `[KH-10]` (yalnızca yönetici)
@@ -200,9 +204,9 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | --- | --- | --- | --- |
 | 1a | `Desktop/UrunlerSekmesi.cs:172` | `if (Arayuz.Dene(() => _s.Urunler.StokGirisi(u.Id, adet.Value)))` | Masaüstü: "Stok girişi", gelen adet sorulur |
 | 1b | `Web/Sayfalar/UrunlerSayfasi.razor:313` | `if (!Dene(() => S.Urunler.StokGirisi(urun.Id, _gelenAdet)))` | Web: "Stok +" |
-| 2 | `Business/UrunServisi.cs:151` | `public void StokGirisi(int id, int adet)` | Yetki ve dükkan kontrolü |
+| 2 | `Business/UrunServisi.cs:210` | `public void StokGirisi(int id, int adet)` | Yetki ve dükkan kontrolü |
 | 3 | `Domain/Urunler.cs:95` | `public void StokEkle(int adet)` | Adet 0'dan büyükse stok artar |
-| 4 | `Business/UrunServisi.cs:157` | `depo.Kaydet();` | Veritabanına yazılır |
+| 4 | `Business/UrunServisi.cs:216` | `depo.Kaydet();` | Veritabanına yazılır |
 
 ### 3.8 Satış (dükkanda) `[KH-07]`
 
@@ -225,11 +229,11 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
-| 1 | `Business/UrunServisi.cs:27` | `public event EventHandler<KritikStokEventArgs>? KritikStokOlustu;` | **Olay (event)** tanımı |
+| 1 | `Business/UrunServisi.cs:35` | `public event EventHandler<KritikStokEventArgs>? KritikStokOlustu;` | **Olay (event)** tanımı |
 | 2 | `Desktop/AnaForm.cs:72` | `servisler.Urunler.KritikStokOlustu += KritikStokOlustu;` | Ana pencere olaya abone olur |
-| 3 | `Business/UrunServisi.cs:169` | `if (urun.KritikMi)` | Ekleme, güncelleme, satış ve siparişten sonra denetlenir |
+| 3 | `Business/UrunServisi.cs:228` | `if (urun.KritikMi)` | Ekleme, güncelleme, satış ve siparişten sonra denetlenir |
 | 4 | `Domain/Urunler.cs:70` | `public bool KritikMi => StokAdedi <= KritikStok;` | Kritik = stok ≤ kritik seviye |
-| 5 | `Business/UrunServisi.cs:170` | `KritikStokOlustu?.Invoke(this, new KritikStokEventArgs(urun));` | Olay tetiklenir: abone olan herkese haber gider |
+| 5 | `Business/UrunServisi.cs:229` | `KritikStokOlustu?.Invoke(this, new KritikStokEventArgs(urun));` | Olay tetiklenir: abone olan herkese haber gider |
 | 6 | `Desktop/AnaForm.cs:83` | `BeginInvoke(() => MessageBox.Show(this, mesaj + "\n\nSipariş vermeyi unutmayın.", "Kritik stok", MessageBoxButtons.OK, MessageBoxIcon.Warning));` | Masaüstü: uyarı penceresi açılır |
 | 7 | `Desktop/AnaForm.cs:73` | `Shown += (_, _) => AcilistaKritikStokUyarisi();` | Program açılınca da kritik ürünler listelenir |
 | 8 | `Web/Sayfalar/SatisSayfasi.razor:110` | `if (guncel.KritikMi)` | Web: satıştan sonra uyarı kutusu; menüde kırmızı sayı rozeti |
@@ -244,7 +248,7 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | 1b | `Web/Sayfalar/RaporlarSayfasi.razor:132` | `private void Hesapla() => Dene(() =>` | Web: "Göster" |
 | 2 | `Business/RaporServisi.cs:24` | `oturum.YoneticiGerekli();` | Yalnızca yönetici |
 | 3 | `Business/RaporServisi.cs:28` | `return satislar.Araliktakiler(UtcBaslangic(bas), UtcBaslangic(bit.AddDays(1)), oturum.CalisanDukkani());` | Seçilen günlerin satışları, yalnızca kendi dükkanı |
-| 4 | `Data/Depolar.cs:77` | `public List<Satis> Araliktakiler(DateTime basUtc, DateTime bitUtc, int dukkanId) =>` | Veritabanı sorgusu |
+| 4 | `Data/Depolar.cs:85` | `public List<Satis> Araliktakiler(DateTime basUtc, DateTime bitUtc, int dukkanId) =>` | Veritabanı sorgusu |
 | 5 | `Business/RaporServisi.cs:31` | `public RaporOzeti Ozet(DateOnly bas, DateOnly bit)` | Ciro, kâr, satış sayısı, stok değeri, kritik ürün sayısı (LINQ ile) |
 | 6 | `Business/RaporServisi.cs:44` | `public List<SatisGrubu> EnCokSatanlar(DateOnly bas, DateOnly bit, int adet = 10) =>` | En çok satanlar; `KategoriBazli()` ve `Gunluk()` da aynı dosyada |
 | 7 | `Domain/Varliklar.cs:57` | `public decimal Kar => (BirimFiyat - BirimAlisFiyati) * Adet;` | Bir satışın kârı |
@@ -264,9 +268,9 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
-| 1 | `Web/Sayfalar/MagazaSayfasi.razor:240` | `_urunler = S.Urunler.Katalog(new KatalogFiltresi(_arama, _kategori, _dukkanId, _markalar.ToList(),` | Vitrin yüklenir (giriş gerekmez, filtreler için bkz. 3.17) |
-| 2 | `Business/UrunServisi.cs:61` | `public List<KatalogUrunu> Katalog(string? arama = null, string? kategori = null, int? dukkanId = null)` | Tüm dükkanların ürünleri; alış fiyatı dışarı verilmez |
-| 3 | `Web/Sayfalar/MagazaSayfasi.razor:316` | `if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, 1, u.Stok, u.DukkanAdi)))` | "Sepete ekle" butonu |
+| 1 | `Web/Sayfalar/MagazaSayfasi.razor:326` | `_urunler = S.Urunler.Katalog(new KatalogFiltresi(_arama, _kategori, _dukkanId, _markalar.ToList(),` | Vitrin yüklenir (giriş gerekmez, filtreler için bkz. 3.17) |
+| 2 | `Business/UrunServisi.cs:69` | `public List<KatalogUrunu> Katalog(string? arama = null, string? kategori = null, int? dukkanId = null)` | Tüm dükkanların ürünleri; alış fiyatı dışarı verilmez |
+| 3 | `Web/Bilesenler/UrunKarti.razor:72` | `Sepet.Ekle(Urun.Id, $"{Urun.Marka} {Urun.Ad}".Trim(), Urun.Fiyat, 1, Urun.Stok, Urun.DukkanAdi);` | "Sepete ekle" butonu (her ürün kartında, bkz. 3.18) |
 | 4 | `Domain/Siparisler.cs:25` | `public void Ekle(int urunId, string urunAdi, decimal birimFiyat, int adet, int azamiAdet, string dukkanAdi = "")` | Sepet sınıfı |
 | 5 | `Domain/Siparisler.cs:31` | `if (yeniAdet > azamiAdet)` | Sepetteki adet stoğu geçemez |
 
@@ -274,8 +278,8 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
-| 1 | `Web/Sayfalar/SepetSayfasi.razor:70` | `private void OdemeyeGec()` | "Ödemeye geç": giriş yoksa giriş sayfasına yollar, sepet korunur |
-| 2 | `Web/Sayfalar/OdemeSayfasi.razor:101` | `var tamam = Dene(() => olusan = S.Siparis.SiparisVer(Sepet,` | "Siparişi onayla" |
+| 1 | `Web/Sayfalar/SepetSayfasi.razor:108` | `private void OdemeyeGec()` | "Ödemeye geç": giriş yoksa giriş sayfasına yollar, sepet korunur |
+| 2 | `Web/Sayfalar/OdemeSayfasi.razor:103` | `var tamam = Dene(() => olusan = S.Siparis.SiparisVer(Sepet,` | "Siparişi onayla" |
 | 3 | `Business/SiparisServisi.cs:74` | `public List<Siparis> SiparisVer(Sepet sepet, TeslimatBilgisi teslimat, KartBilgisi kart)` | **Siparişi oluşturan servis metodu** |
 | 4 | `Business/SiparisServisi.cs:76` | `oturum.MusteriGerekli();` | Yalnızca müşteri hesabı |
 | 5 | `Business/SiparisServisi.cs:88` | `var odeme = DemoOdeme.Onayla(kart, simdi);` | Demo kart denetimi (Luhn, son kullanma, CVC). Para çekilmez |
@@ -283,7 +287,7 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | 7 | `Business/SiparisServisi.cs:102` | `if (!dukkanSiparisleri.TryGetValue(urun.DukkanId, out var grup))` | Kalemler dükkana göre gruplanır: her dükkana ayrı sipariş |
 | 8 | `Business/SiparisServisi.cs:145` | `urunler.DegisiklikleriAt();` | Bir kalemde hata olursa önceki stok düşüşleri geri alınır |
 | 9 | `Business/SiparisServisi.cs:149` | `siparisler.Ekle(dukkanSiparisleri.Values);` | Siparişler, kalemler, satış kayıtları ve stoklar |
-| 10 | `Data/Depolar.cs:112` | `Kaydet();` | …tek `SaveChanges` ile yazılır |
+| 10 | `Data/Depolar.cs:120` | `Kaydet();` | …tek `SaveChanges` ile yazılır |
 | 11 | `Business/SiparisServisi.cs:150` | `sepet.Bosalt();` | Sepet boşaltılır |
 
 ### 3.14 Sipariş ilerletme ve iptal `[KH-11g]` `[KH-11h]`
@@ -293,10 +297,10 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 | 1a | `Desktop/SiparislerSekmesi.cs:31` | `_ilerlet.Click += (_, _) => Islem(id => _siparisler.Ilerlet(id), null);` | Masaüstü: "İlerlet" |
 | 1b | `Web/Sayfalar/SiparislerSayfasi.razor:54` | `if (!Dene(() => S.Siparis.Ilerlet(id)))` | Web: "→ Hazırlanıyor" gibi buton |
 | 2 | `Business/SiparisServisi.cs:171` | `oturum.KendiDukkani(siparis.DukkanId);` | Yalnızca siparişin dükkanı |
-| 3 | `Domain/Siparisler.cs:92` | `Durum += 1;` | Alındı → Hazırlanıyor → Kargoda → Teslim edildi |
+| 3 | `Domain/Siparisler.cs:115` | `Durum += 1;` | Alındı → Hazırlanıyor → Kargoda → Teslim edildi |
 | 4a | `Web/Sayfalar/SiparislerimSayfasi.razor:41` | `private void IptalEt(int id)` | Müşteri iptali (dükkan iptali: `SiparislerSayfasi.razor:62`) |
 | 4b | `Business/SiparisServisi.cs:184` | `if (siparis.MusteriId != oturum.KullaniciId)` | Müşteri yalnızca kendi siparişini iptal eder |
-| 5 | `Domain/Siparisler.cs:99` | `Durum = SiparisDurumu.Iptal;` | Durum "İptal" olur (kargodaysa olmaz) |
+| 5 | `Domain/Siparisler.cs:122` | `Durum = SiparisDurumu.Iptal;` | Durum "İptal" olur (kargodaysa olmaz) |
 | 6 | `Business/SiparisServisi.cs:193` | `urun.StokEkle(kalem.Adet);` | Ürünler stoğa geri eklenir |
 | 7 | `Business/SiparisServisi.cs:195` | `satislar.Kaldir(satis);` | Siparişin satış kayıtları silinir (raporlardan düşer) |
 
@@ -321,15 +325,15 @@ Yönetici ve satıcı giriş yaptıktan sonra Ürünler sayfasında görür. Her
 | 1b | `Desktop/UrunlerSekmesi.cs:56` | `_stok.SelectedIndexChanged += (_, _) => Yenile();` | Masaüstü: stok durumu ve sıralama kutuları |
 | 2a | `Web/Sayfalar/UrunlerSayfasi.razor:242` | `_liste = S.Rapor.UrunPerformanslari(new UrunFiltresi(` | Web: seçilen filtreler `UrunFiltresi` nesnesine konup servise gönderilir |
 | 2b | `Desktop/UrunlerSekmesi.cs:107` | `var liste = _s.Rapor.UrunPerformanslari(filtre);` | Masaüstü: aynı servis |
-| 3 | `Business/RaporServisi.cs:62` | `public List<UrunPerformansi> UrunPerformanslari(UrunFiltresi filtre, int gun = 30)` | **Kâr ve satış performansını hesaplayan metot** |
-| 4 | `Business/RaporServisi.cs:64` | `oturum.PersonelGerekli();` | Yalnızca dükkan çalışanı (müşteri göremez) |
-| 5 | `Business/RaporServisi.cs:72` | `.GroupBy(s => s.UrunId!.Value)` | Son 30 günün satışları ürüne göre gruplanır: adet, ciro, kâr |
-| 6 | `Business/RaporServisi.cs:75` | `var liste = urunServisi.Listele(filtre).Select(u => satisToplamlari.TryGetValue(u.Id, out var t)` | Filtreye uyan ürünler satış toplamlarıyla birleştirilir |
-| 7 | `Business/UrunServisi.cs:36` | `public List<Urun> Listele(UrunFiltresi filtre)` | **Filtreleri uygulayan metot**: kendi dükkanı, arama, kategori, marka… |
-| 8 | `Business/UrunServisi.cs:44` | `StokDurumu.Kritik => u.KritikMi,` | …stok durumu (stokta / kritik / tükenen)… |
-| 9 | `Business/UrunServisi.cs:93` | `private static bool FiyatAraliginda(decimal fiyat, decimal? enAz, decimal? enCok) =>` | …ve fiyat aralığı |
+| 3 | `Business/RaporServisi.cs:75` | `public List<UrunPerformansi> UrunPerformanslari(UrunFiltresi filtre, int gun = 30)` | **Kâr ve satış performansını hesaplayan metot** |
+| 4 | `Business/RaporServisi.cs:77` | `oturum.PersonelGerekli();` | Yalnızca dükkan çalışanı (müşteri göremez) |
+| 5 | `Business/RaporServisi.cs:85` | `.GroupBy(s => s.UrunId!.Value)` | Son 30 günün satışları ürüne göre gruplanır: adet, ciro, kâr |
+| 6 | `Business/RaporServisi.cs:88` | `var liste = urunServisi.Listele(filtre).Select(u => satisToplamlari.TryGetValue(u.Id, out var t)` | Filtreye uyan ürünler satış toplamlarıyla birleştirilir |
+| 7 | `Business/UrunServisi.cs:44` | `public List<Urun> Listele(UrunFiltresi filtre)` | **Filtreleri uygulayan metot**: kendi dükkanı, arama, kategori, marka… |
+| 8 | `Business/UrunServisi.cs:52` | `StokDurumu.Kritik => u.KritikMi,` | …stok durumu (stokta / kritik / tükenen)… |
+| 9 | `Business/UrunServisi.cs:152` | `private static bool FiyatAraliginda(decimal fiyat, decimal? enAz, decimal? enCok) =>` | …ve fiyat aralığı |
 | 10 | `Domain/Urunler.cs:76` | `public decimal KarYuzdesi => SatisFiyati == 0 ? 0 : Math.Round(BirimKar / SatisFiyati * 100, 1);` | **Kâr yüzdesi**: satış fiyatının yüzde kaçı kâr olarak kalır (alış 80, satış 100 → %20) |
-| 11 | `Business/RaporServisi.cs:81` | `UrunSiralama.EnCokSatan => liste.OrderByDescending(p => p.SatilanAdet).ThenByDescending(p => p.Ciro),` | Sıralama: en çok satan, kâr %, fiyat, stok |
+| 11 | `Business/RaporServisi.cs:94` | `UrunSiralama.EnCokSatan => liste.OrderByDescending(p => p.SatilanAdet).ThenByDescending(p => p.Ciro),` | Sıralama: en çok satan, kâr %, fiyat, stok |
 | 12 | `Desktop/UrunlerSekmesi.cs:114` | `Arayuz.Para(u.SatisFiyati), Arayuz.Para(u.BirimKar), Arayuz.Oran(u.KarYuzdesi),` | Tabloya geliş fiyatı, birim kâr ve kâr % yazılır (web'de renkli kâr çubuğu) |
 
 Web sayfasının üstündeki özet kartları (ortalama kâr, 30 günde satılan, kâr, stok değeri) ve "En çok satanlar" ile "En yüksek kâr yüzdesi" listeleri aynı `_liste` üzerinden hesaplanır (`UrunlerSayfasi.razor`, `[KH-14d]`).
@@ -338,15 +342,76 @@ Web sayfasının üstündeki özet kartları (ortalama kâr, 30 günde satılan,
 
 | # | Dosya:satır | Çalışan kod | Ne yapar |
 | --- | --- | --- | --- |
-| 1 | `Web/Sayfalar/MagazaSayfasi.razor:43` | `<aside class="filtre-paneli @(_filtrelerAcik ? "acik" : null)">` | Sol panel: dükkan, kategori, marka, fiyat aralığı, yalnızca stokta olanlar |
-| 2 | `Web/Sayfalar/MagazaSayfasi.razor:110` | `<select @bind="_siralama" @bind:after="FiltreDegisti">` | Sıralama: önerilen, fiyat (artan / azalan), ada göre |
-| 3 | `Web/Sayfalar/MagazaSayfasi.razor:240` | `_urunler = S.Urunler.Katalog(new KatalogFiltresi(_arama, _kategori, _dukkanId, _markalar.ToList(),` | Seçimler `KatalogFiltresi` nesnesiyle servise gider |
-| 4 | `Business/UrunServisi.cs:71` | `public List<KatalogUrunu> Katalog(KatalogFiltresi filtre)` | **Vitrin filtresini uygulayan metot** |
-| 5 | `Business/UrunServisi.cs:76` | `.Where(u => !filtre.YalnizStokta \|\| u.StoktaVar);` | Tükenenleri gizleme |
-| 6 | `Business/UrunServisi.cs:83` | `_ => liste.OrderBy(u => u.StoktaVar ? 0 : 1),` | Önerilen sıralama: stokta olanlar önce |
-| 7 | `Web/Sayfalar/MagazaSayfasi.razor:316` | `if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, 1, u.Stok, u.DukkanAdi)))` | "Sepete ekle" → sağ altta bildirim; kartta "✓ Sepette (n)" görünür |
+| 1 | `Web/Sayfalar/MagazaSayfasi.razor:122` | `<aside class="filtre-paneli @(_filtrelerAcik ? "acik" : null)">` | Sol panel: dükkan, kategori, marka, fiyat aralığı, yalnızca stokta olanlar |
+| 2 | `Web/Sayfalar/MagazaSayfasi.razor:190` | `<select @bind="_siralama" @bind:after="FiltreDegisti">` | Sıralama: önerilen, fiyat (artan / azalan), ada göre |
+| 3 | `Web/Sayfalar/MagazaSayfasi.razor:326` | `_urunler = S.Urunler.Katalog(new KatalogFiltresi(_arama, _kategori, _dukkanId, _markalar.ToList(),` | Seçimler `KatalogFiltresi` nesnesiyle servise gider |
+| 4 | `Business/UrunServisi.cs:130` | `public List<KatalogUrunu> Katalog(KatalogFiltresi filtre)` | **Vitrin filtresini uygulayan metot** |
+| 5 | `Business/UrunServisi.cs:135` | `.Where(u => !filtre.YalnizStokta \|\| u.StoktaVar);` | Tükenenleri gizleme |
+| 6 | `Business/UrunServisi.cs:142` | `_ => liste.OrderBy(u => u.StoktaVar ? 0 : 1),` | Önerilen sıralama: stokta olanlar önce |
+| 7 | `Web/Bilesenler/UrunKarti.razor:72` | `Sepet.Ekle(Urun.Id, $"{Urun.Marka} {Urun.Ad}".Trim(), Urun.Fiyat, 1, Urun.Stok, Urun.DukkanAdi);` | "Sepete ekle" → sağ altta bildirim; kartta "✓ Sepette (n)" görünür |
 
 > Vitrinde alış fiyatı, kâr ve satış adedi **gösterilmez**; bunlar yalnızca giriş yapan dükkan çalışanına açıktır (`KatalogUrunu` kaydında alış fiyatı alanı yoktur).
+
+### 3.18 Mağaza arayüzü: vitrin, ürün detayı, favoriler, sepet `[KH-16]`
+
+Müşteri tarafı büyük pazaryeri sitelerinin düzenini izler: üstte arama ve kategori menüsü, ana sayfada kampanya bandı ve ürün şeritleri, her ürünün detay sayfası, favoriler ve dükkana göre gruplanmış sepet. Stiller `wwwroot/css/magaza.css` dosyasında; renk, boşluk ve köşe ölçüleri dosyanın başındaki **tasarım belirteçlerinden** (`--m-ana`, `--m-4`…) gelir.
+
+**Üst menü ve arama**
+
+| # | Dosya:satır | Çalışan kod | Ne yapar |
+| --- | --- | --- | --- |
+| 1 | `Web/App.razor:64` | `<form class="ust-arama" @onsubmit="UstAramaYap" @onsubmit:preventDefault>` | Üstteki arama kutusu (Enter ya da 🔍) |
+| 2 | `Web/App.razor:221` | `private void UstAramaYap() => MagazayaGit(arama: _ustArama.Trim(), liste: true);` | Aramayla ürün listesine gider |
+| 3 | `Web/App.razor:95` | `<nav class="kategori-menusu">` | Kategori, marka ve dükkan menüsü |
+| 4 | `Web/App.razor:205` | `public void MagazayaGit(string? arama = null, string? kategori = null, string? marka = null, int? dukkanId = null, bool liste = false)` | **Mağazada gezinmeyi yöneten metot**: isteği `MagazaIstegi` kaydına koyar |
+| 5 | `Web/App.razor:130` | `default: <MagazaSayfasi @key="_magazaAnahtari" Istek="MagazaIstegi" />; break;` | Anahtar değişince mağaza sayfası yeni istekle baştan kurulur |
+
+**Ana sayfa (vitrin)**
+
+| # | Dosya:satır | Çalışan kod | Ne yapar |
+| --- | --- | --- | --- |
+| 1 | `Web/Sayfalar/MagazaSayfasi.razor:268` | `_listeModu = Istek.Liste;` | Filtre yoksa vitrin, varsa ürün listesi gösterilir |
+| 2 | `Web/Sayfalar/MagazaSayfasi.razor:11` | `<section class="kampanya" aria-roledescription="carousel">` | Kampanya bandı: 3 slayt, oklar ve noktalar |
+| 3 | `Web/Sayfalar/MagazaSayfasi.razor:291` | `_zamanlayici = new Timer(_ => InvokeAsync(() => { SlaytaGit(_slayt + 1); StateHasChanged(); }),` | Slaytlar 6 saniyede bir kendiliğinden değişir |
+| 4 | `Web/Sayfalar/MagazaSayfasi.razor:264` | `_cokSatanlar = S.Rapor.VitrinCokSatanlar(12);` | "Çok satanlar" şeridi |
+| 5 | `Business/RaporServisi.cs:62` | `public List<KatalogUrunu> VitrinCokSatanlar(int adet = 12, int gun = 30)` | Son 30 günde en çok satılanlar; **giriş gerekmez, satış adedi dışarı verilmez** |
+| 6 | `Data/Depolar.cs:77` | `public Dictionary<int, int> UrunAdetleri(DateTime basUtc, DateTime bitUtc) =>` | Tüm dükkanlarda ürün başına satılan adet |
+| 7 | `Web/Sayfalar/MagazaSayfasi.razor:282` | `private void VitriniHazirla()` | Diğer şeritler: en yeni iPhone'lar, 8 kılıf çeşidi, şarj ve ses |
+
+**Ürün kartı (her sayfada aynı bileşen)**
+
+| # | Dosya:satır | Çalışan kod | Ne yapar |
+| --- | --- | --- | --- |
+| 1 | `Web/Bilesenler/UrunKarti.razor:5` | `<article class="urun-kart @(Urun.StoktaVar ? null : "tukendi")" @onclick="Ac">` | Karta tıklanınca ürün detayı açılır |
+| 2 | `Web/App.razor:214` | `public void UrunuAc(int urunId)` | Detay sayfasına geçiş |
+| 3 | `Web/Bilesenler/UrunKarti.razor:72` | `Sepet.Ekle(Urun.Id, $"{Urun.Marka} {Urun.Ad}".Trim(), Urun.Fiyat, 1, Urun.Stok, Urun.DukkanAdi);` | **"Sepete ekle" düğmesi** (kural `Sepet` sınıfında: stoktan fazla eklenemez) |
+| 4 | `Web/App.razor:232` | `public async void Bildir(string mesaj, bool hata = false)` | Sağ altta 3 saniyelik bildirim |
+| 5 | `Web/Bilesenler/UrunKarti.razor:83` | `var eklendi = Favoriler.Degistir(Urun.Id);` | ♡ düğmesi: favorilere ekler ya da çıkarır |
+
+**Ürün detayı**
+
+| # | Dosya:satır | Çalışan kod | Ne yapar |
+| --- | --- | --- | --- |
+| 1 | `Web/Sayfalar/UrunDetaySayfasi.razor:104` | `protected override void Yukle() => Dene(() => _detay = S.Urunler.Detay(UrunId));` | Sayfa açılınca detay istenir |
+| 2 | `Business/UrunServisi.cs:79` | `public UrunDetayi Detay(int urunId)` | **Ürün detayını hazırlayan metot** |
+| 3 | `Business/UrunServisi.cs:91` | `.Where(x => AyniModel(x.UyumluModel, telefon.Ad))` | Telefonsa: o modele uyumlu aksesuarlar, kılıflar önce |
+| 4 | `Business/UrunServisi.cs:95` | `else if (urun is Aksesuar aksesuar && aksesuar.UyumluModel.Length > 0)` | Aksesuarsa: uyumlu olduğu telefon ve aynı modelin diğer aksesuarları |
+| 5 | `Business/UrunServisi.cs:116` | `return new UrunDetayi(VitrinKaydi(urun, adlar), urun.Ozellikler(), baslik,` | Özellik tablosu `Ozellikler()` ile alınır |
+| 6 | `Domain/Urunler.cs:103` | `public virtual IReadOnlyList<UrunOzelligi> Ozellikler() =>` | **Çok biçimlilik**: temel sınıf Kategori, Marka, Model satırlarını verir… |
+| 7 | `Domain/Urunler.cs:124` | `new("Dahili hafıza", $"{DepolamaGb} GB"),` | …Telefon hafıza, RAM ve renk ekler; Kılıf malzeme, Şarj aleti güç, Kulaklık bağlantı ekler |
+| 8 | `Web/Sayfalar/UrunDetaySayfasi.razor:110` | `if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, _adet, u.Stok, u.DukkanAdi)))` | Seçilen adetle sepete ekleme |
+
+**Favoriler ve sepet**
+
+| # | Dosya:satır | Çalışan kod | Ne yapar |
+| --- | --- | --- | --- |
+| 1 | `Domain/Siparisler.cs:56` | `public sealed class Favoriler` | Favori listesi sınıfı (bellekte, `Sepet` gibi) |
+| 2 | `Domain/Siparisler.cs:66` | `public bool Degistir(int urunId)` | Varsa çıkarır, yoksa en üste ekler |
+| 3 | `Web/Program.cs:23` | `builder.Services.AddSingleton(new Favoriler()); // [KH-16c] begenilen urunler (bu sekmede)` | Uygulama boyunca tek favori listesi |
+| 4 | `Web/Sayfalar/FavorilerSayfasi.razor:35` | `_urunler = Favoriler.Urunler.Where(katalog.ContainsKey).Select(id => katalog[id]).ToList();` | Favorilerim sayfası |
+| 5 | `Web/Sayfalar/SepetSayfasi.razor:84` | `private IEnumerable<IGrouping<string, SepetKalemi>> Gruplar => Sepet.Kalemler.ToList().GroupBy(k => k.DukkanAdi);` | Sepet dükkana göre gruplanır ("Satıcı: Deniz GSM") |
+| 6 | `Web/Sayfalar/SepetSayfasi.razor:4` | `<AlisverisAdimlari Adim="1" />` | Üstte adım çubuğu: Sepet → Teslimat ve ödeme → Sipariş onayı |
+| 7 | `Web/Sayfalar/SepetSayfasi.razor:108` | `private void OdemeyeGec()` | "Sepeti onayla" (giriş yoksa önce giriş, bkz. 3.13) |
 
 ---
 
@@ -359,8 +424,8 @@ Kurallar servislerde ve nesnelerde `throw` ile hata fırlatır. Ekran bu hatayı
 | `Domain/Urunler.cs:90` | `throw new IsKuraliHatasi($"Yetersiz stok: '{Ad}' için stokta {StokAdedi} adet var, {adet} adet istendi.");` | Örnek: kural ihlali |
 | `Desktop/Arayuz.cs:18` | `catch (IsKuraliHatasi hata)` | Masaüstü yakalar… |
 | `Desktop/Arayuz.cs:20` | `MessageBox.Show(hata.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);` | …mesaj kutusunda gösterir |
-| `Web/Arayuz.cs:143` | `catch (IsKuraliHatasi h)` | Web yakalar… |
-| `Web/Arayuz.cs:145` | `Hata = h.Message;` | …sayfadaki kırmızı kutuda gösterir |
+| `Web/Arayuz.cs:154` | `catch (IsKuraliHatasi h)` | Web yakalar… |
+| `Web/Arayuz.cs:156` | `Hata = h.Message;` | …sayfadaki kırmızı kutuda gösterir |
 
 ---
 
@@ -369,14 +434,14 @@ Kurallar servislerde ve nesnelerde `throw` ile hata fırlatır. Ekran bu hatayı
 | Kavram | Nerede | Dosya:satır |
 | --- | --- | --- |
 | **Soyut sınıf (abstraction)** | `Urun` doğrudan `new` ile oluşturulamaz | `Domain/Urunler.cs:9` |
-| **Kalıtım (inheritance)** | `Telefon : Urun`, `Aksesuar : Urun`, `Kilif : Aksesuar` (çok seviyeli) | `Domain/Urunler.cs:106`, `:119`, `:127` |
+| **Kalıtım (inheritance)** | `Telefon : Urun`, `Aksesuar : Urun`, `Kilif : Aksesuar` (çok seviyeli) | `Domain/Urunler.cs:110`, `:119`, `:127` |
 | **Kapsülleme (encapsulation)** | Alanlar `private`; hatalı değer `set` bloğunda engellenir | `Domain/Urunler.cs:11` |
 | **Soyut üye** | Her alt sınıf `Kategori`'yi yazmak zorunda | `Domain/Urunler.cs:79` |
-| **Çok biçimlilik (polymorphism)** | `DetayBilgisi()` her sınıfta farklı çalışır (`virtual` / `override`) | `Domain/Urunler.cs:82`, `:114` |
-| **Fabrika deseni** | Kategori adından doğru nesne | `Domain/Urunler.cs:168` |
-| **Olay (event) / gözlemci** | Kritik stok uyarısı | `Business/UrunServisi.cs:27` |
+| **Çok biçimlilik (polymorphism)** | `DetayBilgisi()` ve `Ozellikler()` her sınıfta farklı çalışır (`virtual` / `override`) | `Domain/Urunler.cs:82`, `:114` |
+| **Fabrika deseni** | Kategori adından doğru nesne | `Domain/Urunler.cs:195` |
+| **Olay (event) / gözlemci** | Kritik stok uyarısı | `Business/UrunServisi.cs:35` |
 | **Generic sınıf** | Ortak depo `Depo<T>` | `Data/Depolar.cs:8` |
-| **Durum makinesi** | Sipariş durumları | `Domain/Siparisler.cs:88` |
+| **Durum makinesi** | Sipariş durumları | `Domain/Siparisler.cs:111` |
 | **Katmanlı mimari** | Ekran → Servis → Domain → Depo | Bölüm 1 |
 
 ---
@@ -400,6 +465,7 @@ Kurallar servislerde ve nesnelerde `throw` ile hata fırlatır. Ekran bu hatayı
 | KH-13 | Ürün görselleri, Deniz GSM iPhone kataloğu | 2 (görsel satırı) |
 | KH-14 | Çalışan filtreleri, kâr yüzdesi, en çok satanlar | 3.16 |
 | KH-15 | Müşteri vitrini ve filtreleri | 3.17 |
+| KH-16 | Mağaza arayüzü: vitrin, ürün kartı, detay, favoriler, sepet, tasarım sistemi | 3.18 |
 
 ---
 
@@ -414,7 +480,8 @@ Kurallar servislerde ve nesnelerde `throw` ile hata fırlatır. Ekran bu hatayı
 | `SiparisTestleri.cs` | Sepet, demo ödeme, kayıt, sipariş, iptal, yetki |
 | `DukkanTestleri.cs` | Dükkanların birbirinin verisini görememesi, siparişin dükkanlara bölünmesi |
 | `FiltreVeKarlilikTestleri.cs` | Kâr yüzdesi hesabı, filtreler, en çok satanlar, müşterinin kâr bilgisini görememesi, vitrin filtreleri |
+| `MagazaTestleri.cs` | Çok biçimli özellik tablosu, telefon ↔ kılıf uyumu, favoriler, vitrindeki çok satanlar |
 | `GorselTestleri.cs` | iPhone kataloğu, görsel dosyaları ve kaynakları |
 | `UctanUcaTestleri.cs` | Bütün akış hem SQLite hem bellek içi veritabanında |
 
-> Satır numaraları v0.4.0 koduna göredir. Kod değişirse numaralar kayabilir; o zaman `KH` etiketini ya da metot adını Ctrl+Shift+F ile aratın.
+> Satır numaraları v0.5.0 koduna göredir. Kod değişirse numaralar kayabilir; o zaman `KH` etiketini ya da metot adını Ctrl+Shift+F ile aratın.

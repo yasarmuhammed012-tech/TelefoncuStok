@@ -73,6 +73,14 @@ public class UrunDeposu(StokDbContext db) : Depo<Urun>(db)
 
 public class SatisDeposu(StokDbContext db) : Depo<Satis>(db)
 {
+    // [KH-16d] Tum dukkanlarda [bas, bit) araliginda her urunden satilan adet (vitrindeki "cok satanlar" icin).
+    public Dictionary<int, int> UrunAdetleri(DateTime basUtc, DateTime bitUtc) =>
+        Db.Satislar.AsNoTracking()
+            .Where(s => s.UrunId != null && s.Tarih >= basUtc && s.Tarih < bitUtc)
+            .GroupBy(s => s.UrunId!.Value)
+            .Select(g => new { UrunId = g.Key, Adet = g.Sum(s => s.Adet) })
+            .ToDictionary(x => x.UrunId, x => x.Adet);
+
     // [KH-09d] Bir dukkanin [bas, bit) araligindaki satislari, yeniden eskiye.
     public List<Satis> Araliktakiler(DateTime basUtc, DateTime bitUtc, int dukkanId) =>
         Db.Satislar.AsNoTracking()

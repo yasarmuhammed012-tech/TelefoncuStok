@@ -1,0 +1,37 @@
+@inherits SayfaTabani
+
+@* [KH-16c] Begenilen urunler *@
+<div class="liste-baslik">
+    <h1>♥ Favorilerim</h1>
+    <span class="soluk">@_urunler.Count ürün</span>
+</div>
+
+@if (_urunler.Count == 0)
+{
+    <div class="bos-sonuc">
+        <div>♡</div>
+        <b>Favori listen boş</b>
+        <p class="soluk">Beğendiğin ürünlerin kartındaki kalbe dokun; hepsi burada toplansın.</p>
+        <button class="birincil" @onclick="() => Kabuk.MagazayaGit()">Alışverişe başla</button>
+    </div>
+}
+else
+{
+    <div class="urun-izgara genis-izgara">
+        @foreach (var u in _urunler)
+        {
+            <UrunKarti @key="u.Id" Urun="u" />
+        }
+    </div>
+}
+
+@code {
+    private List<KatalogUrunu> _urunler = [];
+
+    // Favorilerdeki siraya gore (en son begenilen once); satistan kalkan urunler atlanir.
+    protected override void Yukle()
+    {
+        var katalog = S.Urunler.Katalog().ToDictionary(u => u.Id);
+        _urunler = Favoriler.Urunler.Where(katalog.ContainsKey).Select(id => katalog[id]).ToList();
+    }
+}

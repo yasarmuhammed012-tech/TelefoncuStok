@@ -1,0 +1,26 @@
+@* [KH-16a] Yatay kaydirilan urun seridi (Cok satanlar, Uyumlu kiliflar...). *@
+@if (Urunler.Count > 0)
+{
+    <section class="urun-seridi">
+        <div class="serit-baslik">
+            <h2>@Baslik</h2>
+            @if (TumunuGor.HasDelegate)
+            {
+                <button class="baglanti" @onclick="TumunuGor">Tümünü gör ›</button>
+            }
+        </div>
+        <div class="serit-icerik">
+            @foreach (var u in Urunler)
+            {
+                <UrunKarti @key="u.Id" Urun="u" CokSatan="CokSatanlar?.Contains(u.Id) == true" />
+            }
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Baslik { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<KatalogUrunu> Urunler { get; set; } = [];
+    [Parameter] public IReadOnlySet<int>? CokSatanlar { get; set; }
+    [Parameter] public EventCallback TumunuGor { get; set; }
+}

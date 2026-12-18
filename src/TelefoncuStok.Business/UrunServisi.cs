@@ -5,6 +5,14 @@ using TelefoncuStok.Domain;
 namespace TelefoncuStok.Business;
 
 // Magaza vitrininde gosterilen urun bilgisi (alis fiyati yok).
+// [KH-16a] Urun detay sayfasi: urun, ozellik tablosu, uyumlu urunler (telefon <-> kilif) ve ayni dukkandan oneriler.
+public sealed record UrunDetayi(
+    KatalogUrunu Urun,
+    IReadOnlyList<UrunOzelligi> Ozellikler,
+    string UyumluBaslik,
+    List<KatalogUrunu> Uyumlular,
+    List<KatalogUrunu> AyniDukkandan);
+
 public sealed record KatalogUrunu(int Id, string Kategori, string Marka, string Ad, string Detay, decimal Fiyat, int Stok, int DukkanId, string DukkanAdi, string? Gorsel = null)
 {
     public bool StoktaVar => Stok > 0;
@@ -62,10 +70,61 @@ public sealed class UrunServisi(UrunDeposu depo, DukkanDeposu dukkanlar, OturumY
     {
         var adlar = dukkanlar.Listele().ToDictionary(d => d.Id, d => d.Ad);
         return Filtrele(depo.Listele().Where(u => dukkanId is null || u.DukkanId == dukkanId).ToList(), arama, kategori)
-            .Select(u => new KatalogUrunu(u.Id, u.Kategori, u.Marka, u.Ad, u.DetayBilgisi(), u.SatisFiyati, u.StokAdedi,
-                u.DukkanId, adlar.GetValueOrDefault(u.DukkanId, ""), u.Gorsel))
+            .Select(u => VitrinKaydi(u, adlar))
             .ToList();
     }
+
+    // [KH-16a] Herkese acik urun detayi. Telefonda o modele uyumlu aksesuarlar (kiliflar once),
+    // aksesuarda uyumlu oldugu telefon ve ayni modelin diger aksesuarlari gosterilir.
+    public UrunDetayi Detay(int urunId)
+    {
+        var urun = depo.Bul(urunId) ?? throw new IsKuraliHatasi("Ürün bulunamadı (satıştan kaldırılmış olabilir).");
+        var hepsi = depo.Listele();
+        var adlar = dukkanlar.Listele().ToDictionary(d => d.Id, d => d.Ad);
+
+        var baslik = "";
+        List<Urun> uyumlular = [];
+        if (urun is Telefon telefon)
+        {
+            baslik = $"{telefon.Ad} için uyumlu aksesuarlar";
+            uyumlular = hepsi.OfType<Aksesuar>()
+                .Where(x => AyniModel(x.UyumluModel, telefon.Ad))
+                .OrderBy(x => x is Kilif ? 0 : 1).ThenBy(x => x.SatisFiyati)
+                .Cast<Urun>().ToList();
+        }
+        else if (urun is Aksesuar aksesuar && aksesuar.UyumluModel.Length > 0)
+        {
+            baslik = $"{aksesuar.UyumluModel} ile birlikte";
+            uyumlular = hepsi
+                .Where(x => x.Id != aksesuar.Id
+                    && (x is Telefon && AyniModel(x.Ad, aksesuar.UyumluModel)
+                        || x is Aksesuar diger && AyniModel(diger.UyumluModel, aksesuar.UyumluModel)))
+                .OrderBy(x => x is Telefon ? 0 : 1).ThenBy(x => x.SatisFiyati)
+                .ToList();
+            if (!uyumlular.Any(x => x is Telefon)) // or. "Type-C cihazlar": telefon yok, benzer aksesuarlar var
+                baslik = $"{aksesuar.UyumluModel} uyumlu diğer ürünler";
+        }
+        uyumlular = uyumlular.Take(12).ToList();
+
+        // Ayni dukkandan, ayni kategoride, fiyati en yakin urunler (uyumlularda olmayanlar).
+        var ayniDukkandan = hepsi
+            .Where(x => x.DukkanId == urun.DukkanId && x.Id != urun.Id && x.StokAdedi > 0
+                && x.Kategori == urun.Kategori && uyumlular.All(y => y.Id != x.Id))
+            .OrderBy(x => Math.Abs(x.SatisFiyati - urun.SatisFiyati))
+            .Take(10).ToList();
+
+        return new UrunDetayi(VitrinKaydi(urun, adlar), urun.Ozellikler(), baslik,
+            uyumlular.Select(x => VitrinKaydi(x, adlar)).ToList(),
+            ayniDukkandan.Select(x => VitrinKaydi(x, adlar)).ToList());
+    }
+
+    private static bool AyniModel(string a, string b) =>
+        string.Equals(a.Trim(), b.Trim(), StringComparison.CurrentCultureIgnoreCase);
+
+    // Urunun vitrinde gosterilen hali: alis fiyati gibi dukkan ici bilgiler yoktur.
+    private static KatalogUrunu VitrinKaydi(Urun u, Dictionary<int, string> dukkanAdlari) =>
+        new(u.Id, u.Kategori, u.Marka, u.Ad, u.DetayBilgisi(), u.SatisFiyati, u.StokAdedi,
+            u.DukkanId, dukkanAdlari.GetValueOrDefault(u.DukkanId, ""), u.Gorsel);
 
     // [KH-15a] Vitrin filtresi: marka, fiyat araligi, yalnizca stokta olanlar ve siralama.
     public List<KatalogUrunu> Katalog(KatalogFiltresi filtre)

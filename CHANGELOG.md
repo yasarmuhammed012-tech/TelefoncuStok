@@ -2,6 +2,19 @@
 
 Sürüm numaraları [semantic versioning](https://semver.org/lang/tr/) kurallarına uyar. Numara `Directory.Build.props` dosyasındaki `<Version>` alanından gelir ve iki arayüzde de görünür.
 
+## [0.5.0] - 2026-12-16
+
+### Eklendi
+- Pazaryeri düzeninde yeni mağaza: üst şerit, büyük arama çubuğu, Favorilerim ve Sepetim sayaçları, kategori / marka / dükkan menüsü ve sütunlu alt bilgi.
+- Ana sayfa (vitrin): 3 slaytlı kampanya bandı, kategori kutuları, "Çok satanlar", "En yeni iPhone'lar", "Kılıf dünyası", "Şarj ve ses" şeritleri ve dükkan kartları.
+- Ürün detay sayfası: büyük görsel, satıcı dükkan, stok durumu, adet seçici, sepete ekle, favori, özellik tablosu, uyumlu ürünler (telefon ↔ kılıf) ve aynı dükkandan benzer ürünler (`UrunServisi.Detay`).
+- Çok biçimli özellik tablosu: `Urun.Ozellikler()` her alt sınıfta ezilir (Telefon hafıza / RAM / renk, Kılıf malzeme, Şarj aleti güç, Kulaklık bağlantı).
+- Favoriler (`Favoriler` sınıfı ve Favorilerim sayfası), ürün kartında kalp düğmesi.
+- Vitrindeki "Çok satan" rozeti ve şeridi (`RaporServisi.VitrinCokSatanlar`; satış adedi dışarı verilmez).
+- Dükkana göre gruplanmış sepet, adım çubuğu (Sepet → Teslimat ve ödeme → Sipariş onayı), yapışkan sipariş özeti.
+- Tasarım sistemi: mağaza stilleri `css/magaza.css` dosyasında, renk / boşluk / köşe / gölge belirteçleriyle. CSS dosyaları parmak izli (eski tasarım önbellekten gelmez).
+- `MagazaTestleri`; kod haritasına KH-16.
+
 ## [0.4.0] - 2026-12-15
 
 ### Eklendi

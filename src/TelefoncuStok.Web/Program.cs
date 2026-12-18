@@ -20,5 +20,6 @@ Demo.Tohumla(db, saat);
 
 builder.Services.AddSingleton(new Servisler(db, saat));
 builder.Services.AddSingleton(new Sepet()); // [KH-11a] musterinin sepeti (bu sekmede)
+builder.Services.AddSingleton(new Favoriler()); // [KH-16c] begenilen urunler (bu sekmede)
 
 await builder.Build().RunAsync();

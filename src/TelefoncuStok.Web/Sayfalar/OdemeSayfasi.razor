@@ -1,6 +1,8 @@
 @inherits SayfaTabani
 
-<SayfaBasligi Baslik="Ödeme" Aciklama="Teslimat bilgilerini ve kart bilgilerini gir." />
+<AlisverisAdimlari Adim="2" />
+
+<SayfaBasligi Baslik="Teslimat ve ödeme" Aciklama="Teslimat bilgilerini ve kart bilgilerini gir." />
 
 <div class="uyari dikkat demo-serit" role="note">
     <b>Bu bir demodur, gerçek ödeme alınmaz.</b> Gerçek kart bilgisi girmeyin.
@@ -12,7 +14,7 @@
 
 @if (Sepet.BosMu)
 {
-    <div class="kart bos">Sepetin boş. <button class="baglanti" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Mağazaya dön</button></div>
+    <div class="kart bos">Sepetin boş. <button class="baglanti" @onclick="() => Kabuk.MagazayaGit()">Mağazaya dön</button></div>
 }
 else
 {

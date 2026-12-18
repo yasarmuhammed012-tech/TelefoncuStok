@@ -1,0 +1,124 @@
+@inherits SayfaTabani
+
+@* [KH-16a] Urun detay sayfasi: buyuk gorsel, fiyat, adet, sepete ekle, ozellikler ve uyumlu urunler *@
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (_detay is { } d)
+{
+    var u = d.Urun;
+    <nav class="kirinti" aria-label="Konum">
+        <button class="baglanti" @onclick="() => Kabuk.MagazayaGit()">Ana sayfa</button>
+        <span>›</span>
+        <button class="baglanti" @onclick="() => Kabuk.MagazayaGit(kategori: u.Kategori)">@u.Kategori</button>
+        <span>›</span>
+        <button class="baglanti" @onclick="() => Kabuk.MagazayaGit(kategori: u.Kategori, marka: u.Marka)">@u.Marka</button>
+        <span>›</span>
+        <span>@u.Ad</span>
+    </nav>
+
+    <section class="detay">
+        <div class="detay-gorsel @(u.Gorsel is null ? null : "resimli")">
+            @if (u.Gorsel is null)
+            {
+                <span class="simge">@Arayuz.Simge(u.Kategori)</span>
+            }
+            else
+            {
+                <img src="@u.Gorsel" alt="@u.Marka @u.Ad" />
+            }
+        </div>
+
+        <div class="detay-bilgi">
+            <button class="detay-dukkan" @onclick="() => Kabuk.MagazayaGit(dukkanId: u.DukkanId)">🏪 @u.DukkanAdi <small>Dükkanın tüm ürünleri ›</small></button>
+            <h1><b>@u.Marka</b> @u.Ad</h1>
+            <p class="soluk">@u.Detay</p>
+
+            <div class="detay-fiyat">@Arayuz.Para(u.Fiyat)</div>
+
+            @if (!u.StoktaVar)
+            {
+                <div class="stok-durumu yok">Bu ürün şu an stokta yok.</div>
+            }
+            else if (u.Stok <= 3)
+            {
+                <div class="stok-durumu az">Acele et: stokta son @u.Stok ürün!</div>
+            }
+            else
+            {
+                <div class="stok-durumu var">Stokta var</div>
+            }
+
+            <div class="detay-satin-al">
+                <div class="adet-secici" aria-label="Adet">
+                    <button @onclick="() => _adet = Math.Max(1, _adet - 1)" disabled="@(_adet <= 1)">−</button>
+                    <b>@_adet</b>
+                    <button @onclick="() => _adet = Math.Min(Math.Max(1, u.Stok - SepettekiAdet), _adet + 1)" disabled="@(_adet >= u.Stok - SepettekiAdet)">+</button>
+                </div>
+                <button class="birincil buyuk sepete-ekle-buyuk" disabled="@(!u.StoktaVar)" @onclick="SepeteEkle">
+                    @(u.StoktaVar ? "Sepete ekle" : "Stokta yok")
+                </button>
+                <button class="favori-buyuk @(Favoriler.Iceriyor(u.Id) ? "secili" : null)" title="Favorilere ekle" @onclick="FavoriDegistir">
+                    @(Favoriler.Iceriyor(u.Id) ? "♥" : "♡")
+                </button>
+            </div>
+            @if (SepettekiAdet > 0)
+            {
+                <p class="sepette-not">✓ Sepetinde bu üründen @SepettekiAdet adet var. <button class="baglanti" @onclick="() => Kabuk.Git(App.Sayfa.Sepet)">Sepete git</button></p>
+            }
+
+            <ul class="detay-guvence">
+                <li>📦 Siparişini @u.DukkanAdi hazırlar ve gönderir.</li>
+                <li>↩️ Sipariş hazırlanmaya başlamadan iptal edebilirsin; ürün stoğa geri döner.</li>
+                <li>🔒 Demo ödeme: kart bilgisi saklanmaz, para çekilmez.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="kart detay-ozellikler">
+        <h2>Ürün özellikleri</h2>
+        <table>
+            <tbody>
+                @foreach (var o in d.Ozellikler)
+                {
+                    <tr><th>@o.Ad</th><td>@o.Deger</td></tr>
+                }
+                <tr><th>Satıcı</th><td>@u.DukkanAdi</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <UrunSeridi Baslik="@d.UyumluBaslik" Urunler="d.Uyumlular" />
+    <UrunSeridi Baslik="@($"{u.DukkanAdi} dükkanından benzer ürünler")" Urunler="d.AyniDukkandan" />
+}
+
+@code {
+    [Parameter] public int UrunId { get; set; }
+
+    private UrunDetayi? _detay;
+    private int _adet = 1;
+
+    private int SepettekiAdet => Sepet.Kalemler.FirstOrDefault(k => k.UrunId == UrunId)?.Adet ?? 0;
+
+    // [KH-16a] UrunServisi.Detay(): urun, ozellikler (cok bicimli Ozellikler()) ve uyumlu urunler
+    protected override void Yukle() => Dene(() => _detay = S.Urunler.Detay(UrunId));
+
+    private void SepeteEkle()
+    {
+        if (_detay is not { Urun: var u })
+            return;
+        if (Dene(() => Sepet.Ekle(u.Id, $"{u.Marka} {u.Ad}".Trim(), u.Fiyat, _adet, u.Stok, u.DukkanAdi)))
+        {
+            Kabuk.Bildir($"{_adet} adet {u.Marka} {u.Ad} sepete eklendi.");
+            _adet = 1;
+        }
+    }
+
+    private void FavoriDegistir()
+    {
+        if (_detay is not { Urun: var u })
+            return;
+        var eklendi = Favoriler.Degistir(u.Id);
+        Kabuk.Bildir(eklendi ? $"{u.Ad} favorilere eklendi." : $"{u.Ad} favorilerden çıkarıldı.");
+    }
+}

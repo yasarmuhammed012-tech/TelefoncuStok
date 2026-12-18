@@ -99,6 +99,10 @@ public abstract class Urun
         StokAdedi += adet;
     }
 
+    // [KH-16b] Urun detay sayfasindaki ozellik tablosu (COK BICIMLILIK): her alt sinif kendi satirlarini ekler.
+    public virtual IReadOnlyList<UrunOzelligi> Ozellikler() =>
+        [new("Kategori", Kategori), new("Marka", string.IsNullOrWhiteSpace(Marka) ? "—" : Marka), new("Model", Ad)];
+
     public override string ToString() => $"{DetayBilgisi()}  (Stok: {StokAdedi})";
 }
 
@@ -113,6 +117,14 @@ public class Telefon : Urun
 
     public override string DetayBilgisi() =>
         $"{base.DetayBilgisi()} - {DepolamaGb} GB / {RamGb} GB RAM {Renk}".Trim();
+
+    public override IReadOnlyList<UrunOzelligi> Ozellikler() =>
+    [
+        .. base.Ozellikler(),
+        new("Dahili hafıza", $"{DepolamaGb} GB"),
+        new("RAM", $"{RamGb} GB"),
+        .. string.IsNullOrWhiteSpace(Renk) ? Array.Empty<UrunOzelligi>() : [new UrunOzelligi("Renk", Renk)],
+    ];
 }
 
 // Ara soyut sinif (cok seviyeli kalitim): kilif, sarj aleti ve kulakligin ortak ozelligi burada.
@@ -122,6 +134,9 @@ public abstract class Aksesuar : Urun
 
     public override string DetayBilgisi() =>
         string.IsNullOrWhiteSpace(UyumluModel) ? base.DetayBilgisi() : $"{base.DetayBilgisi()} ({UyumluModel} uyumlu)";
+
+    public override IReadOnlyList<UrunOzelligi> Ozellikler() =>
+        string.IsNullOrWhiteSpace(UyumluModel) ? base.Ozellikler() : [.. base.Ozellikler(), new("Uyumlu model", UyumluModel)];
 }
 
 public class Kilif : Aksesuar
@@ -132,6 +147,9 @@ public class Kilif : Aksesuar
 
     public override string DetayBilgisi() =>
         string.IsNullOrWhiteSpace(Malzeme) ? base.DetayBilgisi() : $"{base.DetayBilgisi()} - {Malzeme}";
+
+    public override IReadOnlyList<UrunOzelligi> Ozellikler() =>
+        string.IsNullOrWhiteSpace(Malzeme) ? base.Ozellikler() : [.. base.Ozellikler(), new("Malzeme", Malzeme)];
 }
 
 public class SarjAleti : Aksesuar
@@ -141,6 +159,9 @@ public class SarjAleti : Aksesuar
     public override string Kategori => Kategoriler.SarjAleti;
 
     public override string DetayBilgisi() => Watt > 0 ? $"{base.DetayBilgisi()} - {Watt}W" : base.DetayBilgisi();
+
+    public override IReadOnlyList<UrunOzelligi> Ozellikler() =>
+        Watt > 0 ? [.. base.Ozellikler(), new("Güç", $"{Watt} W")] : base.Ozellikler();
 }
 
 public class Kulaklik : Aksesuar
@@ -150,7 +171,13 @@ public class Kulaklik : Aksesuar
     public override string Kategori => Kategoriler.Kulaklik;
 
     public override string DetayBilgisi() => $"{base.DetayBilgisi()} - {(Kablosuz ? "Kablosuz" : "Kablolu")}";
+
+    public override IReadOnlyList<UrunOzelligi> Ozellikler() =>
+        [.. base.Ozellikler(), new("Bağlantı", Kablosuz ? "Kablosuz (Bluetooth)" : "Kablolu")];
 }
+
+// Ozellik tablosunun bir satiri: "RAM" -> "8 GB"
+public sealed record UrunOzelligi(string Ad, string Deger);
 
 public static class Kategoriler
 {

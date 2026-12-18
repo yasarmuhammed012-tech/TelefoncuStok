@@ -1,5 +1,8 @@
 @inject Servisler S
 @inject Sepet Sepet
+@inject Favoriler Favoriler
+@implements IDisposable
+@inject IJSRuntime Js
 
 <CascadingValue Value="this" IsFixed="true">
     @if (Personel)
@@ -49,30 +52,64 @@
     }
     else
     {
-        @* Musteri ve ziyaretci: magaza *@
+        @* [KH-16] Musteri ve ziyaretci: magaza kabugu (ust bant, arama, kategori menusu, alt bilgi) *@
         <div class="magaza-kabuk">
+            <div class="ust-serit">
+                <span>Telefoncu Stok pazaryeri · ders projesi demosu</span>
+                <span>Farklı dükkanlardan tek sepette alışveriş</span>
+            </div>
             <header class="magaza-ust">
-                <button class="magaza-marka" @onclick="() => Git(Sayfa.Magaza)"><span class="logo kucuk">▣</span> Telefoncu Stok</button>
-                <nav>
-                    <button class="@(Secili(Sayfa.Magaza))" @onclick="() => Git(Sayfa.Magaza)">Mağaza</button>
-                    <button class="@(Secili(Sayfa.Sepet))" @onclick="() => Git(Sayfa.Sepet)">
-                        Sepet @if (Sepet.UrunSayisi > 0) { <span class="rozet mavi">@Sepet.UrunSayisi</span> }
-                    </button>
-                    @if (S.Oturum.Acik && S.Oturum.Rol != Rol.Musteri)
-                    {
-                        <button class="birincil" @onclick="() => Git(Sayfa.Urunler)">Yönetim paneli</button>
-                    }
-                    else if (S.Oturum.Acik)
-                    {
-                        <button class="@(Secili(Sayfa.Siparislerim))" @onclick="() => Git(Sayfa.Siparislerim)">Siparişlerim</button>
-                        <span class="magaza-kullanici">@S.Oturum.AdSoyad</span>
-                        <button class="ikincil" @onclick="CikisYap">Çıkış</button>
-                    }
-                    else
-                    {
-                        <button class="ikincil" @onclick="() => Git(Sayfa.Giris)">Giriş yap</button>
-                        <button class="birincil" @onclick="() => Git(Sayfa.Kayit)">Üye ol</button>
-                    }
+                <div class="magaza-ust-ic">
+                    <button class="magaza-marka" @onclick="() => MagazayaGit()" title="Ana sayfa"><span class="logo kucuk">▣</span><span>Telefoncu<b>Stok</b></span></button>
+                    <form class="ust-arama" @onsubmit="UstAramaYap" @onsubmit:preventDefault>
+                        <input @bind="_ustArama" placeholder="Telefon, kılıf, şarj aleti, marka ya da model ara" aria-label="Mağazada ara" />
+                        <button type="submit" aria-label="Ara">🔍</button>
+                    </form>
+                    <nav class="ust-eylemler">
+                        @if (S.Oturum.Acik && S.Oturum.Rol != Rol.Musteri)
+                        {
+                            <button class="ust-dugme" @onclick="() => Git(Sayfa.Urunler)"><span>🏪</span><small>Yönetim paneli</small></button>
+                        }
+                        else if (S.Oturum.Acik)
+                        {
+                            <button class="ust-dugme @(Secili(Sayfa.Siparislerim))" @onclick="() => Git(Sayfa.Siparislerim)" title="@S.Oturum.AdSoyad"><span>👤</span><small>Siparişlerim</small></button>
+                        }
+                        else
+                        {
+                            <button class="ust-dugme @(Secili(Sayfa.Giris))" @onclick="() => Git(Sayfa.Giris)"><span>👤</span><small>Giriş yap</small></button>
+                        }
+                        <button class="ust-dugme @(Secili(Sayfa.Favoriler))" @onclick="() => Git(Sayfa.Favoriler)">
+                            <span>♡</span><small>Favorilerim</small>
+                            @if (Favoriler.Sayi > 0) { <i class="sayac">@Favoriler.Sayi</i> }
+                        </button>
+                        <button class="ust-dugme sepet-dugme @(Secili(Sayfa.Sepet))" @onclick="() => Git(Sayfa.Sepet)">
+                            <span>🛒</span><small>Sepetim</small>
+                            @if (Sepet.UrunSayisi > 0) { <i class="sayac">@Sepet.UrunSayisi</i> }
+                        </button>
+                        @if (S.Oturum.Acik && S.Oturum.Rol == Rol.Musteri)
+                        {
+                            <button class="ust-dugme" @onclick="CikisYap" title="Çıkış yap"><span>⎋</span><small>Çıkış</small></button>
+                        }
+                    </nav>
+                </div>
+                <nav class="kategori-menusu">
+                    <div class="kategori-menusu-ic">
+                        <button class="@(MenuSecili(null, null, null) ? "secili" : null)" @onclick="() => MagazayaGit(liste: true)">Tüm ürünler</button>
+                        @foreach (var k in Kategoriler.Tumu)
+                        {
+                            <button class="@(MenuSecili(k, null, null) ? "secili" : null)" @onclick="() => MagazayaGit(kategori: k)">@Arayuz.Simge(k) @k</button>
+                        }
+                        <span class="ayrac"></span>
+                        @foreach (var m in MenuMarkalari)
+                        {
+                            <button class="@(MenuSecili(null, m, null) ? "secili" : null)" @onclick="() => MagazayaGit(marka: m)">@m</button>
+                        }
+                        <span class="ayrac"></span>
+                        @foreach (var d in _dukkanlar)
+                        {
+                            <button class="dukkan-baglanti @(MenuSecili(null, null, d.Id) ? "secili" : null)" @onclick="() => MagazayaGit(dukkanId: d.Id)">🏪 @d.Ad</button>
+                        }
+                    </div>
                 </nav>
             </header>
             <main class="magaza-icerik">
@@ -81,6 +118,8 @@
                     case Sayfa.Sepet: <SepetSayfasi />; break;
                     case Sayfa.Odeme: <OdemeSayfasi />; break;
                     case Sayfa.Siparislerim: <SiparislerimSayfasi />; break;
+                    case Sayfa.Favoriler: <FavorilerSayfasi />; break;
+                    case Sayfa.UrunDetay: <UrunDetaySayfasi @key="_detayAnahtari" UrunId="SeciliUrunId" />; break;
                     case Sayfa.Kaynaklar: <KaynaklarSayfasi />; break;
                     case Sayfa.Giris:
                         <div class="kart dar"><GirisSayfasi GirisYapildi="GirisYapildi" /></div>
@@ -88,17 +127,56 @@
                     case Sayfa.Kayit:
                         <div class="kart dar"><KayitSayfasi /></div>
                         break;
-                    default: <MagazaSayfasi />; break;
+                    default: <MagazaSayfasi @key="_magazaAnahtari" Istek="MagazaIstegi" />; break;
                 }
             </main>
-            <footer class="demo-notu">@UygulamaSurumu.Metin · Web demosu: veriler yalnızca bu tarayıcı sekmesinde tutulur, sayfa yenilenince başa döner. Gerçek ödeme alınmaz.
-                · <button class="alt-baglanti" @onclick="() => Git(Sayfa.Kaynaklar)">Görsel kaynakları</button></footer>
+            <footer class="magaza-alt">
+                <div class="magaza-alt-ic">
+                    <div>
+                        <div class="magaza-marka beyaz"><span class="logo kucuk">▣</span><span>Telefoncu<b>Stok</b></span></div>
+                        <p>Telefon dükkanları için stok ve satış uygulaması. Nesne tabanlı programlama ders projesi.</p>
+                    </div>
+                    <div>
+                        <h4>Kategoriler</h4>
+                        @foreach (var k in Kategoriler.Tumu)
+                        {
+                            <button class="alt-baglanti" @onclick="() => MagazayaGit(kategori: k)">@k</button>
+                        }
+                    </div>
+                    <div>
+                        <h4>Dükkanlar</h4>
+                        @foreach (var d in _dukkanlar)
+                        {
+                            <button class="alt-baglanti" @onclick="() => MagazayaGit(dukkanId: d.Id)">@d.Ad</button>
+                        }
+                    </div>
+                    <div>
+                        <h4>Hesabım</h4>
+                        <button class="alt-baglanti" @onclick="() => Git(Sayfa.Sepet)">Sepetim</button>
+                        <button class="alt-baglanti" @onclick="() => Git(Sayfa.Favoriler)">Favorilerim</button>
+                        <button class="alt-baglanti" @onclick="() => Git(S.Oturum.Acik ? Sayfa.Siparislerim : Sayfa.Giris)">Siparişlerim</button>
+                        <button class="alt-baglanti" @onclick="() => Git(Sayfa.Giris)">Dükkan girişi</button>
+                    </div>
+                </div>
+                <div class="demo-notu">@UygulamaSurumu.Metin · Web demosu: veriler yalnızca bu tarayıcı sekmesinde tutulur, sayfa yenilenince başa döner. Gerçek ödeme alınmaz.
+                    · <button class="alt-baglanti satir-ici" @onclick="() => Git(Sayfa.Kaynaklar)">Görsel kaynakları</button></div>
+            </footer>
+            @if (_bildirim is not null)
+            {
+                <div class="magaza-bildirim @(_bildirimHata ? "hata" : null)" role="status">
+                    <span>@(_bildirimHata ? "⚠" : "✓") @_bildirim</span>
+                    @if (!_bildirimHata && _sayfa != Sayfa.Sepet)
+                    {
+                        <button class="baglanti" @onclick="() => Git(Sayfa.Sepet)">Sepete git →</button>
+                    }
+                </div>
+            }
         </div>
     }
 </CascadingValue>
 
 @code {
-    public enum Sayfa { Magaza, Sepet, Odeme, Siparislerim, Giris, Kayit, Kaynaklar, Urunler, Satis, Siparisler, Raporlar }
+    public enum Sayfa { Magaza, Sepet, Odeme, Siparislerim, Giris, Kayit, Kaynaklar, Favoriler, UrunDetay, Urunler, Satis, Siparisler, Raporlar }
 
     private Sayfa _sayfa = Sayfa.Magaza;
 
@@ -108,7 +186,63 @@
     // Bir sonraki sayfada bir kez gosterilecek bilgi mesaji (or. "Siparisiniz alindi").
     public string? Bildirim { get; set; }
 
-    private bool Personel => S.Oturum.Acik && S.Oturum.Rol != Rol.Musteri && _sayfa != Sayfa.Magaza;
+    // Personel magazayi (vitrin, urun detayi, gorsel kaynaklari) da gezebilir.
+    private bool Personel => S.Oturum.Acik && S.Oturum.Rol != Rol.Musteri
+        && _sayfa is not (Sayfa.Magaza or Sayfa.UrunDetay or Sayfa.Kaynaklar or Sayfa.Favoriler or Sayfa.Sepet);
+
+    // ---- [KH-16] Magaza gezintisi ----
+    // Ust menuden ya da aramadan gelen istek; MagazaSayfasi bununla acilir. Anahtar degisince sayfa yeniden kurulur.
+    public MagazaIstegi MagazaIstegi { get; private set; } = new();
+    private int _magazaAnahtari;
+    public int SeciliUrunId { get; private set; }
+    private int _detayAnahtari;
+    private string _ustArama = "";
+    private List<Dukkan> _dukkanlar = [];
+    private static readonly string[] MenuMarkalari = ["Apple", "Samsung", "Xiaomi"];
+
+    protected override void OnInitialized() => _dukkanlar = S.Urunler.Dukkanlar();
+
+    public void MagazayaGit(string? arama = null, string? kategori = null, string? marka = null, int? dukkanId = null, bool liste = false)
+    {
+        MagazaIstegi = new MagazaIstegi(arama ?? "", kategori, marka, dukkanId,
+            liste || arama is { Length: > 0 } || kategori is not null || marka is not null || dukkanId is not null);
+        _ustArama = arama ?? "";
+        _magazaAnahtari++;
+        Git(Sayfa.Magaza);
+    }
+
+    public void UrunuAc(int urunId)
+    {
+        SeciliUrunId = urunId;
+        _detayAnahtari++;
+        Git(Sayfa.UrunDetay);
+    }
+
+    private void UstAramaYap() => MagazayaGit(arama: _ustArama.Trim(), liste: true);
+
+    private bool MenuSecili(string? kategori, string? marka, int? dukkanId) =>
+        _sayfa == Sayfa.Magaza && MagazaIstegi.Liste && MagazaIstegi.Arama.Length == 0
+        && MagazaIstegi.Kategori == kategori && MagazaIstegi.Marka == marka && MagazaIstegi.DukkanId == dukkanId;
+
+    // Sag altta birkac saniye gorunen bildirim (sepete eklendi, stok yetersiz...).
+    private string? _bildirim;
+    private bool _bildirimHata;
+    private int _bildirimNo;
+
+    public async void Bildir(string mesaj, bool hata = false)
+    {
+        (_bildirim, _bildirimHata) = (mesaj, hata);
+        var no = ++_bildirimNo;
+        StateHasChanged();
+        await Task.Delay(3200);
+        if (no != _bildirimNo || _kapandi)
+            return;
+        _bildirim = null;
+        StateHasChanged();
+    }
+
+    private bool _kapandi;
+    public void Dispose() => _kapandi = true;
 
     private int KritikSayisi => S.Urunler.KritikStoktakiler().Count;
 
@@ -131,6 +265,7 @@
         // Personel magazadayken bir yonetim sayfasina donebilsin diye Magaza her iki kabukta da acilir.
         _sayfa = sayfa;
         StateHasChanged();
+        _ = Js.InvokeVoidAsync("scrollTo", 0, 0); // yeni sayfa en ustten baslasin
     }
 
     // Sayfalar stok ya da sepet degistirince menudeki sayilar guncellensin.
@@ -148,6 +283,6 @@
     private void CikisYap()
     {
         S.Kimlik.CikisYap();
-        Git(Sayfa.Magaza);
+        MagazayaGit();
     }
 }

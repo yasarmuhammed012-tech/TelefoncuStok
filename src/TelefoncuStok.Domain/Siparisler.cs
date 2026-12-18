@@ -51,6 +51,29 @@ public sealed class Sepet
     public void Bosalt() => _kalemler.Clear();
 }
 
+// [KH-16c] MUSTERININ FAVORILERI (begendigi urunler). Sepet gibi bellekte tutulur.
+// Ayni urun iki kez eklenmez; Degistir() eklenmisse cikarir, yoksa ekler (kalp dugmesi).
+public sealed class Favoriler
+{
+    private readonly List<int> _urunler = [];
+
+    public IReadOnlyList<int> Urunler => _urunler;
+    public int Sayi => _urunler.Count;
+
+    public bool Iceriyor(int urunId) => _urunler.Contains(urunId);
+
+    // Eklendiyse true, cikarildiysa false doner.
+    public bool Degistir(int urunId)
+    {
+        if (_urunler.Remove(urunId))
+            return false;
+        _urunler.Insert(0, urunId); // en son begenilen en ustte
+        return true;
+    }
+
+    public void Cikar(int urunId) => _urunler.Remove(urunId);
+}
+
 public sealed class SepetKalemi(int urunId, string urunAdi, decimal birimFiyat, int adet, string dukkanAdi = "")
 {
     public int UrunId { get; } = urunId;

@@ -1,0 +1,14 @@
+@* [KH-16e] Sepet ve odeme sayfalarinin ustundeki adim cubugu *@
+<ol class="adimlar">
+    @for (var i = 0; i < Adlar.Length; i++)
+    {
+        var no = i + 1;
+        <li class="@(no < Adim ? "tamam" : no == Adim ? "aktif" : null)"><span>@(no < Adim ? "✓" : no.ToString())</span>@Adlar[i]</li>
+    }
+</ol>
+
+@code {
+    private static readonly string[] Adlar = ["Sepet", "Teslimat ve ödeme", "Sipariş onayı"];
+
+    [Parameter] public int Adim { get; set; } = 1;
+}

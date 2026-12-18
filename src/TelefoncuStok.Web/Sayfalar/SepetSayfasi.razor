@@ -1,69 +1,107 @@
 @inherits SayfaTabani
 
-<SayfaBasligi Baslik="Sepetim" Aciklama="Siparişi vermeden önce ürünleri ve adetleri kontrol et." />
+@* [KH-16e] Sepet: urunler dukkana gore gruplanir (her dukkan kendi siparisini hazirlar) *@
+<AlisverisAdimlari Adim="1" />
 
 <Uyari Hata="@Hata" Bilgi="@Bilgi" />
 
 @if (Sepet.BosMu)
 {
-    <div class="kart bos">
-        Sepetin boş.
-        <div class="eylemler ortala ust-bosluk"><button class="birincil" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Alışverişe başla</button></div>
+    <div class="bos-sonuc">
+        <div>🛒</div>
+        <b>Sepetin boş</b>
+        <p class="soluk">Telefonlar, kılıflar ve aksesuarlar seni bekliyor.</p>
+        <button class="birincil" @onclick="() => Kabuk.MagazayaGit()">Alışverişe başla</button>
     </div>
 }
 else
 {
-    <div class="izgara sepet-izgara">
-        <div class="kart tablo-kart">
-            <table>
-                <thead><tr><th>Ürün</th><th>Dükkan</th><th class="sayi">Birim fiyat</th><th class="orta">Adet</th><th class="sayi">Tutar</th><th></th></tr></thead>
-                <tbody>
-                    @foreach (var k in Sepet.Kalemler.ToList())
+    <div class="liste-baslik">
+        <h1>Sepetim</h1>
+        <span class="soluk">@Sepet.UrunSayisi ürün · @Gruplar.Count() dükkan</span>
+    </div>
+    <div class="sepet-duzen">
+        <div>
+            @foreach (var grup in Gruplar)
+            {
+                <section class="kart sepet-grubu">
+                    <header>
+                        <span>Satıcı: <b>🏪 @grup.Key</b></span>
+                        <span class="soluk">@grup.Sum(k => k.Adet) ürün · @Arayuz.Para(grup.Sum(k => k.Toplam))</span>
+                    </header>
+                    @foreach (var k in grup)
                     {
-                        <tr>
-                            <td>@k.UrunAdi</td>
-                            <td class="soluk">@k.DukkanAdi</td>
-                            <td class="sayi">@Arayuz.Para(k.BirimFiyat)</td>
-                            <td class="orta adet-kutu">
-                                <button class="kucuk-dugme" @onclick="() => AdetDegistir(k.UrunId, k.Adet - 1)">−</button>
+                        var vitrin = _katalog.GetValueOrDefault(k.UrunId);
+                        <div class="sepet-satiri">
+                            <button class="sepet-gorsel" @onclick="() => Kabuk.UrunuAc(k.UrunId)">
+                                @if (vitrin?.Gorsel is { } g)
+                                {
+                                    <img src="@g" alt="" />
+                                }
+                                else
+                                {
+                                    <span>@Arayuz.Simge(vitrin?.Kategori ?? "")</span>
+                                }
+                            </button>
+                            <div class="sepet-urun">
+                                <button class="baglanti urun-adi" @onclick="() => Kabuk.UrunuAc(k.UrunId)">@k.UrunAdi</button>
+                                <small class="soluk">@Arayuz.Para(k.BirimFiyat) / adet</small>
+                                @if (vitrin is { Stok: <= 3 and > 0 })
+                                {
+                                    <small class="turuncu">Stokta son @vitrin.Stok ürün</small>
+                                }
+                            </div>
+                            <div class="adet-secici kucuk">
+                                <button @onclick="() => AdetDegistir(k.UrunId, k.Adet - 1)" title="@(k.Adet == 1 ? "Sepetten çıkar" : "Azalt")">@(k.Adet == 1 ? "🗑" : "−")</button>
                                 <b>@k.Adet</b>
-                                <button class="kucuk-dugme" @onclick="() => AdetDegistir(k.UrunId, k.Adet + 1)">+</button>
-                            </td>
-                            <td class="sayi">@Arayuz.Para(k.Toplam)</td>
-                            <td class="satir-eylem"><button class="kucuk-dugme" @onclick="() => Sepet.Cikar(k.UrunId)">Çıkar</button></td>
-                        </tr>
+                                <button @onclick="() => AdetDegistir(k.UrunId, k.Adet + 1)">+</button>
+                            </div>
+                            <b class="sepet-tutar">@Arayuz.Para(k.Toplam)</b>
+                            <button class="sepet-sil" title="Sepetten çıkar" @onclick="() => Cikar(k.UrunId)">✕</button>
+                        </div>
                     }
-                </tbody>
-            </table>
+                </section>
+            }
         </div>
-        <div class="kart ozet-kutu">
+        <aside class="kart ozet-kutu yapiskan">
             <h3>Sipariş özeti</h3>
             <div class="ozet-ust"><span>Ürünler (@Sepet.UrunSayisi adet)</span><b>@Arayuz.Para(Sepet.Toplam)</b></div>
-            <div class="ozet-ust"><span>Kargo</span><b class="yesil">Ücretsiz</b></div>
-            <div class="toplam">@Arayuz.Para(Sepet.Toplam)</div>
-            @if (DukkanSayisi > 1)
+            <div class="ozet-ust"><span>Kargo</span><b class="yesil">Ücretsiz (demo)</b></div>
+            <div class="toplam"><span>Toplam</span>@Arayuz.Para(Sepet.Toplam)</div>
+            @if (Gruplar.Count() > 1)
             {
-                <p class="soluk kucuk">Sepetinde @DukkanSayisi dükkanın ürünü var; her dükkan kendi siparişini ayrı hazırlar ve gönderir.</p>
+                <p class="soluk kucuk">Sepetinde @Gruplar.Count() dükkanın ürünü var; her dükkan için ayrı sipariş oluşur.</p>
             }
-            <button class="birincil genis" @onclick="OdemeyeGec">Ödemeye geç</button>
-            <button class="ikincil genis ust-bosluk" @onclick="() => Kabuk.Git(App.Sayfa.Magaza)">Alışverişe devam et</button>
-        </div>
+            <button class="birincil genis buyuk" @onclick="OdemeyeGec">Sepeti onayla →</button>
+            <button class="ikincil genis ust-bosluk" @onclick="() => Kabuk.MagazayaGit()">Alışverişe devam et</button>
+        </aside>
     </div>
 }
 
 @code {
-    private int DukkanSayisi => Sepet.Kalemler.Select(k => k.DukkanAdi).Distinct().Count();
+    private Dictionary<int, KatalogUrunu> _katalog = new();
+
+    private IEnumerable<IGrouping<string, SepetKalemi>> Gruplar => Sepet.Kalemler.ToList().GroupBy(k => k.DukkanAdi);
+
+    // Gorsel ve guncel stok vitrinden okunur.
+    protected override void Yukle() => _katalog = S.Urunler.Katalog().ToDictionary(u => u.Id);
 
     // Adet artarken guncel stok asilmasin diye vitrinden stok okunur.
     private void AdetDegistir(int urunId, int adet)
     {
-        var stok = S.Urunler.Katalog().FirstOrDefault(u => u.Id == urunId)?.Stok ?? 0;
+        var stok = _katalog.GetValueOrDefault(urunId)?.Stok ?? 0;
         if (adet > stok)
         {
             Hata = $"Bu üründen stokta yalnızca {stok} adet var.";
             return;
         }
         Dene(() => Sepet.AdetDegistir(urunId, adet));
+        Kabuk.Yenile();
+    }
+
+    private void Cikar(int urunId)
+    {
+        Sepet.Cikar(urunId);
         Kabuk.Yenile();
     }
 

@@ -48,6 +48,16 @@ public static class Arayuz
         };
     }
 
+    // Kategori simgesi (gorseli olmayan urunlerde ve menude).
+    public static string Simge(string kategori) => kategori switch
+    {
+        Kategoriler.Telefon => "📱",
+        Kategoriler.Kilif => "🛡️",
+        Kategoriler.SarjAleti => "🔌",
+        Kategoriler.Kulaklik => "🎧",
+        _ => "🛍️",
+    };
+
     // CSS degerleri kulturden bagimsiz yazilir (Turkcede ondalik ayraci virguldur).
     public static string Yuzde(decimal deger, decimal enBuyuk) =>
         (enBuyuk <= 0 ? 0 : Math.Clamp(deger / enBuyuk, 0, 1) * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
@@ -126,6 +136,7 @@ public abstract class SayfaTabani : ComponentBase
 {
     [Inject] protected Servisler S { get; set; } = default!;
     [Inject] protected Sepet Sepet { get; set; } = default!;
+    [Inject] protected Favoriler Favoriler { get; set; } = default!;
     [CascadingParameter] protected App Kabuk { get; set; } = default!;
 
     protected string? Hata { get; set; }
@@ -165,3 +176,12 @@ public abstract class SayfaTabani : ComponentBase
     // Sayfanin ilk verisini yukler; alt siniflar ezer (override).
     protected virtual void Yukle() { }
 }
+
+// [KH-16] Magaza sayfasinin hangi durumda acilacagi: ust menuden ya da aramadan gelir.
+// Liste = false ise vitrin (ana sayfa: kampanya bandi, urun seritleri) gosterilir.
+public sealed record MagazaIstegi(
+    string Arama = "",
+    string? Kategori = null,
+    string? Marka = null,
+    int? DukkanId = null,
+    bool Liste = false);
