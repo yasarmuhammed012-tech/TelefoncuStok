@@ -9,6 +9,22 @@ Bu belge "yeni ürünü hangi kod ekliyor?", "satışta stok nerede düşüyor?"
 
 ---
 
+## İçindekiler
+
+1. [Büyük resim: her işlem aynı sırayla akar](#1-önce-büyük-resim-her-işlem-aynı-sırayla-akar)
+2. [Hızlı cevaplar (38 soru)](#2-hızlı-cevaplar)
+3. Akışlar, adım adım
+   - Dükkan çalışanı: [açılış](#31-program-açılışı-kh-01) · [giriş](#32-giriş-yapma-kh-01d) · [listeleme ve arama](#33-ürün-listesi-ve-arama-kh-02-kh-03) · [**yeni ürün**](#34-yeni-ürün-ekleme-kh-04-yalnızca-yönetici) · [düzenleme](#35-ürün-düzenleme-kh-05-yalnızca-yönetici) · [silme](#36-ürün-silme-kh-06-yalnızca-yönetici) · [stok girişi](#37-stok-girişi-mal-kabulü-kh-10-yalnızca-yönetici) · [**satış**](#38-satış-dükkanda-kh-07) · [kritik stok](#39-kritik-stok-uyarısı-kh-08) · [raporlar](#310-raporlar-kh-09-yalnızca-yönetici) · [filtre ve kâr yüzdesi](#316-çalışan-ürün-filtreleme-kâr-yüzdesi-ve-en-çok-satanlar-kh-14)
+   - Müşteri: [üye olma](#311-müşteri-üye-olma-kh-11b) · [sepete ekleme](#312-müşteri-sepete-ekleme-kh-11a) · [**sipariş verme**](#313-müşteri-sipariş-verme-kh-11d) · [ilerletme ve iptal](#314-sipariş-ilerletme-ve-iptal-kh-11g-kh-11h) · [vitrin filtreleri](#317-müşteri-vitrin-filtreleri-kh-15) · [mağaza arayüzü](#318-mağaza-arayüzü-vitrin-ürün-detayı-favoriler-sepet-kh-16)
+   - Ortak: [dükkan ayrımı](#315-dükkan-ayrımı-pazaryeri-kh-12)
+4. [Hata mesajı ekrana nasıl gelir?](#4-hata-mesajı-ekrana-nasıl-gelir)
+5. [Nesne tabanlı programlama kavramları nerede?](#5-nesne-tabanlı-programlama-kavramları-nerede)
+6. [Etiket listesi (KH numaraları)](#6-etiket-listesi-kh-numaraları)
+7. [Testler hangi kuralı sınıyor?](#7-testler-hangi-kuralı-sınıyor)
+8. [Dosya rehberi: hangi dosyada hangi metot var?](#8-dosya-rehberi-hangi-dosyada-hangi-metot-var)
+
+---
+
 ## 1. Önce büyük resim: her işlem aynı sırayla akar
 
 ```
@@ -485,3 +501,113 @@ Kurallar servislerde ve nesnelerde `throw` ile hata fırlatır. Ekran bu hatayı
 | `UctanUcaTestleri.cs` | Bütün akış hem SQLite hem bellek içi veritabanında |
 
 > Satır numaraları v0.5.0 koduna göredir. Kod değişirse numaralar kayabilir; o zaman `KH` etiketini ya da metot adını Ctrl+Shift+F ile aratın.
+
+---
+
+## 8. Dosya rehberi: hangi dosyada hangi metot var?
+
+Her dosyanın ne işe yaradığı ve içindeki sınıf ile metotların başladığı satır. Bir metodun ne yaptığını görmek için satırına git; o metot bir akışta geçiyorsa bölüm 3'te adım adım anlatılıyor.
+
+### 8.1 Domain: sınıflar ve nesnenin kendi kuralları
+
+- **`Domain/Hatalar.cs`** — Kural ihlali (`IsKuraliHatasi`) ve yetki (`YetkisizErisimHatasi`) hataları.
+  **IsKuraliHatasi** `:5` · **YetkisizErisimHatasi** `:7`
+- **`Domain/Siparisler.cs`** — Sipariş, sipariş kalemi, sipariş durumları; müşterinin `Sepet`i ve `Favoriler`i.
+  **SiparisDurumu** `:3` · **Sepet** `:15` · Ekle() `:25` · AdetDegistir() `:39` · Cikar() `:49` · Bosalt() `:51` · **Favoriler** `:56` · Iceriyor() `:63` · Degistir() `:66` · Cikar() `:74` · **SepetKalemi** `:77` · **Siparis** `:89` · Ilerlet() `:111` · IptalEt() `:118` · DurumAdi() `:125` · **SiparisKalemi** `:135`
+- **`Domain/Urunler.cs`** — Ürün sınıfları: soyut `Urun`, `Telefon`, `Aksesuar`, `Kilif`, `SarjAleti`, `Kulaklik`; kategori sabitleri ve `UrunFabrikasi`.
+  **Urun** `:9` · DetayBilgisi() `:82` · StokDusur() `:85` · StokEkle() `:95` · Ozellikler() `:103` · ToString() `:106` · **Telefon** `:110` · DetayBilgisi() `:118` · Ozellikler() `:121` · **Aksesuar** `:131` · DetayBilgisi() `:135` · Ozellikler() `:138` · **Kilif** `:142` · DetayBilgisi() `:148` · Ozellikler() `:151` · **SarjAleti** `:155` · DetayBilgisi() `:161` · Ozellikler() `:163` · **Kulaklik** `:167` · DetayBilgisi() `:173` · Ozellikler() `:175` · **UrunOzelligi** `:180` · **Kategoriler** `:182` · **UrunFabrikasi** `:193` · Olustur() `:195`
+- **`Domain/Varliklar.cs`** — Roller, `Dukkan`, `Kullanici`, `Satis` (satış kaydı ve kârı).
+  **Rol** `:3` · **Dukkan** `:11` · **Kullanici** `:22` · **Satis** `:40`
+
+### 8.2 Data: veritabanı ve depolar
+
+- **`Data/Depolar.cs`** — Depolar (veri erişimi): ortak `Depo<T>` ve ürün, satış, kullanıcı, sipariş, dükkan depoları.
+  **Depo** `:8` · Listele() `:12` · Bul() `:15` · Ekle() `:17` · Kaldir() `:25` · Sil() `:28` · DegisiklikleriAt() `:35` · Kaydet() `:39` · **UrunDeposu** `:53` · Dukkanin() `:56` · Getir() `:59` · Guncelle() `:62` · **SatisDeposu** `:74` · UrunAdetleri() `:77` · Araliktakiler() `:85` · SipariseAitler() `:92` · Sonlar() `:95` · **KullaniciDeposu** `:99` · EpostaIleBul() `:101` · EpostaVarMi() `:104` · **SiparisDeposu** `:107` · Ekle() `:111` · KalemleriyleBul() `:124` · Musterinin() `:127` · Dukkanin() `:133` · **DukkanDeposu** `:140` · Getir() `:142`
+- **`Data/GorselKaynaklari.cs`** — Commons fotoğraflarının yazar, lisans ve kaynak listesi.
+  **GorselKaynagi** `:8` · **GorselKaynaklari** `:10`
+- **`Data/StokDbContext.cs`** — EF Core veritabanı modeli: tablolar, kalıtım (TPH), ilişkiler ve indeksler.
+  **StokDbContext** `:8` · OnModelCreating() `:16`
+- **`Data/TasarimZamaniDbContextFabrikasi.cs`** — `dotnet ef` komutlarının (migration) veritabanına ulaşması için.
+  **TasarimZamaniDbContextFabrikasi** `:7` · CreateDbContext() `:9`
+- **`Data/VeriTohumlayici.cs`** — Demo verileri: dükkanlar, hesaplar, Telefoncu Merkez ve Deniz GSM ürünleri, geçmiş satışlar.
+  **VeriTohumlayici** `:9` · Tohumla() `:17` · DukkanlariEkle() `:36` · HesaplariEkle() `:49` · UrunleriVeSatislariEkle() `:69` · MerkezUrunleri() `:99` · DenizGsmUrunleri() `:115` · ModelinKilifStilleri() `:160`
+
+### 8.3 Business: servisler (iş kuralları, yetki)
+
+- **`Business/Filtreler.cs`** — Filtre ve sonuç kayıtları: `UrunFiltresi`, `UrunPerformansi`, `KatalogFiltresi`.
+  **StokDurumu** `:6` · **UrunSiralama** `:8` · **UrunFiltresi** `:10` · **UrunPerformansi** `:20` · **KatalogSiralama** `:26` · **KatalogFiltresi** `:28`
+- **`Business/Oturum.cs`** — Oturum ve yetki (`OturumYoneticisi`), parola özeti (`ParolaHasleyici`), giriş ve kayıt (`KimlikServisi`).
+  **OturumYoneticisi** `:9` · Ac() `:19` · Kapat() `:28` · CalisanDukkani() `:38` · KendiDukkani() `:45` · GirisGerekli() `:51` · PersonelGerekli() `:58` · MusteriGerekli() `:65` · YoneticiGerekli() `:72` · **ParolaHasleyici** `:81` · Hashle() `:86` · Dogrula() `:93` · **KimlikServisi** `:106` · GirisYap() `:114` · CikisYap() `:128` · KayitOl() `:131` · EpostaGecerliMi() `:158`
+- **`Business/RaporServisi.cs`** — Raporlar, ürün kârlılığı ve son 30 günün satışları, vitrindeki çok satanlar.
+  **RaporOzeti** `:6` · **SatisGrubu** `:14` · **GunlukCiro** `:16` · **RaporServisi** `:20` · Satislar() `:22` · Ozet() `:31` · EnCokSatanlar() `:44` · KategoriBazli() `:47` · Gunluk() `:51` · VitrinCokSatanlar() `:62` · UrunPerformanslari() `:75` · Bugun() `:104` · YerelGun() `:106` · UtcBaslangic() `:109` · Grupla() `:112`
+- **`Business/SatisServisi.cs`** — Dükkanda satış: stok düşümü, indirim yetkisi, satış kaydı.
+  **SatisServisi** `:7` · SatisYap() `:19` · SonSatislar() `:53`
+- **`Business/Servisler.cs`** — Bütün servisleri kuran sınıf, demo hesaplar, masaüstü başlatıcı, sürüm bilgisi.
+  **Servisler** `:9` · KayitOl() `:35` · **Demo** `:39` · Tohumla() `:49` · **UygulamaBaslatici** `:54` · VeritabaniYolu() `:56` · ContextOlustur() `:63` · Baslat() `:66` · **UygulamaSurumu** `:75`
+- **`Business/SiparisServisi.cs`** — Demo ödeme ve müşteri siparişleri: sipariş verme, dükkanlara bölme, ilerletme, iptal.
+  **TeslimatBilgisi** `:6` · **KartBilgisi** `:8` · **DemoOdeme** `:13` · Onayla() `:19` · LuhnGecerliMi() `:37` · **SiparisServisi** `:57` · SiparisVer() `:74` · Siparislerim() `:157` · TumSiparisler() `:164` · Ilerlet() `:167` · IptalEt() `:178`
+- **`Business/UrunServisi.cs`** — Ürün ekleme, güncelleme, silme, stok girişi, listeleme ve filtreler, vitrin kataloğu, ürün detayı, kritik stok olayı.
+  **UrunDetayi** `:9` · **KatalogUrunu** `:16` · **KritikStokEventArgs** `:21` · **UrunServisi** `:29` · Listele() `:40` · Listele() `:44` · Markalar() `:61` · Dukkanlar() `:64` · Katalog() `:69` · Detay() `:79` · AyniModel() `:121` · VitrinKaydi() `:125` · Katalog() `:130` · KatalogMarkalari() `:147` · MarkaListesi() `:149` · FiyatAraliginda() `:152` · Filtrele() `:155` · Getir() `:169` · Ekle() `:178` · Guncelle() `:189` · Sil() `:201` · StokGirisi() `:210` · KritikStoktakiler() `:220` · KritikStokDenetle() `:226` · KurallariDenetle() `:232` · Icerir() `:240`
+
+### 8.4 Desktop: Windows Forms ekranları
+
+- **`Desktop/AnaForm.cs`** — Masaüstü ana pencere: sekmeler, kritik stok uyarısı.
+  **AnaForm** `:7` · KritikStokOlustu() `:77` · AcilistaKritikStokUyarisi() `:87` · KullaniciAlani() `:96` · SayfaEkle() `:108` · Dispose() `:144`
+- **`Desktop/Arayuz.cs`** — Masaüstü yardımcıları: `Dene` (hata mesajı), para ve yüzde biçimi.
+  **Arayuz** `:6` · Dene() `:11` · RolAdi() `:29` · Oran() `:37` · Para() `:39` · Tarih() `:42` · ParaKutusu() `:45` · SayiKutusu() `:53` · Sinirla() `:59` · SayiSor() `:62` · OzetKarti() `:94`
+- **`Desktop/GirisForm.cs`** — Masaüstü giriş ekranı.
+  **GirisForm** `:6` · TanitimPaneli() `:84`
+- **`Desktop/Program.cs`** — Masaüstü uygulamasının başlangıç noktası (`Main`).
+  **Program** `:6` · Main() `:9`
+- **`Desktop/RaporlarSekmesi.cs`** — Masaüstü raporlar.
+  **RaporlarSekmesi** `:6` · Yenile() `:95`
+- **`Desktop/SatisSekmesi.cs`** — Masaüstü satış ekranı.
+  **SatisSekmesi** `:7` · Yenile() `:64` · UrunSecildi() `:85` · ToplamiYaz() `:97` · SatisYap() `:100`
+- **`Desktop/SiparislerSekmesi.cs`** — Masaüstü sipariş yönetimi (ilerlet, iptal).
+  **SiparislerSekmesi** `:7` · Yenile() `:48` · DugmeleriAyarla() `:71` · Islem() `:79`
+- **`Desktop/Tema.cs`** — Masaüstü renkleri ve tablo / düğme görünümü.
+  **Tema** `:4` · BirincilDugme() `:24` · IkincilDugme() `:34` · TemelDugme() `:44` · Etiket() `:55` · Yigin() `:66` · Tablo() `:96` · Sutun() `:131` · SayfaBasligi() `:142` · **KartPanel** `:152` · OnPaint() `:162` · **Cubuk** `:170` · OnPaint() `:182`
+- **`Desktop/UrunForm.cs`** — Masaüstü ürün ekleme ve düzenleme formu.
+  **UrunForm** `:8` · Satir() `:88` · Goster() `:99` · AlanlariGoster() `:105` · NesnedenForma() `:118` · FormdanNesneye() `:146` · Kaydet() `:174`
+- **`Desktop/UrunlerSekmesi.cs`** — Masaüstü ürün listesi: filtreler, kâr sütunları, yeni / düzenle / sil / stok girişi.
+  **UrunlerSekmesi** `:7` · Yenile() `:99` · Secili() `:138` · YeniUrun() `:147` · Duzenle() `:155` · StokGirisi() `:165` · Sil() `:177`
+
+### 8.5 Web: Blazor ekranları (canlı site)
+
+- **`Web/App.razor`** — Web kabuğu: yönetim paneli menüsü ve mağaza kabuğu (arama, kategori menüsü, alt bilgi, bildirim), sayfa geçişleri.
+  **Sayfa** `:179` · OnInitialized() `:203` · MagazayaGit() `:205` · UrunuAc() `:214` · UstAramaYap() `:221` · MenuSecili() `:223` · Bildir() `:232` · Dispose() `:245` · Secili() `:251` · PersonelMenusu() `:254` · Git() `:263` · Yenile() `:272` · GirisYapildi() `:274` · CikisYap() `:283`
+- **`Web/Arayuz.cs`** — Web yardımcıları: para / yüzde biçimi, kategori simgesi, `SayfaTabani` (`Dene`), ürün formu taslağı, `MagazaIstegi`.
+  **Arayuz** `:8` · RolAdi() `:12` · DurumSinifi() `:20` · Para() `:29` · Tarih() `:31` · Oran() `:35` · Gun() `:37` · BasHarfler() `:40` · Simge() `:52` · Yuzde() `:62` · **UrunTaslagi** `:68` · Olustur() `:86` · Urune() `:108` · **SayfaTabani** `:135` · Dene() `:145` · OnInitialized() `:166` · Yukle() `:177` · **MagazaIstegi** `:182`
+- **`Web/Bilesenler/AlisverisAdimlari.razor`** — Sepet → Teslimat ve ödeme → Sipariş onayı adım çubuğu.
+- **`Web/Bilesenler/SayfaBasligi.razor`** — Sayfa başlığı ve açıklaması.
+- **`Web/Bilesenler/SiparisKarti.razor`** — Sipariş kartı (Siparişlerim ve yönetim sayfasında).
+- **`Web/Bilesenler/UrunKarti.razor`** — Ürün kartı (her sayfada aynı): görsel, rozetler, favori, sepete ekle.
+  Ac() `:65` · SepeteEkle() `:68` · FavoriDegistir() `:81`
+- **`Web/Bilesenler/UrunSeridi.razor`** — Yatay kaydırılan ürün şeridi.
+- **`Web/Bilesenler/Uyari.razor`** — Kırmızı hata ve yeşil bilgi kutusu.
+- **`Web/Program.cs`** — Web uygulamasının başlangıcı: bellek içi veritabanı, servisler, sepet ve favoriler.
+- **`Web/Sayfalar/FavorilerSayfasi.razor`** — Favorilerim.
+  Yukle() `:32`
+- **`Web/Sayfalar/GirisSayfasi.razor`** — Giriş ve demo hesap düğmeleri.
+  Doldur() `:53` · Gir() `:60`
+- **`Web/Sayfalar/KayitSayfasi.razor`** — Müşteri üye olma.
+  KayitOl() `:30`
+- **`Web/Sayfalar/KaynaklarSayfasi.razor`** — Görsel kaynakları (lisanslar).
+- **`Web/Sayfalar/MagazaSayfasi.razor`** — Mağaza: vitrin (kampanya bandı, şeritler, dükkanlar) ve filtreli ürün listesi.
+  Yukle() `:260` · VitriniHazirla() `:282` · **Kampanya** `:295` · SlaytaGit() `:312` · KategoriGorseli() `:314` · Dispose() `:321` · Listele() `:325` · FiltreDegisti() `:329` · DukkanSec() `:360` · KategoriSec() `:367` · MarkaDegistir() `:373` · FiyatSec() `:380` · StoktaKaldir() `:386` · AramayiTemizle() `:392` · Temizle() `:398`
+- **`Web/Sayfalar/OdemeSayfasi.razor`** — Teslimat ve demo kart ödemesi, siparişi onaylama.
+  Yukle() `:80` · TestKartiDoldur() `:89` · SiparisVer() `:96`
+- **`Web/Sayfalar/RaporlarSayfasi.razor`** — Yönetim: raporlar (yalnızca yönetici).
+  Yukle() `:122` · Aralik() `:124` · Hesapla() `:132`
+- **`Web/Sayfalar/SatisSayfasi.razor`** — Yönetim: dükkanda satış.
+  Yukle() `:74` · Yenile() `:76` · UrunSecildi() `:88` · SatisYap() `:95`
+- **`Web/Sayfalar/SepetSayfasi.razor`** — Sepet: dükkana göre gruplu, adet değiştirme, sipariş özeti.
+  Yukle() `:87` · AdetDegistir() `:90` · Cikar() `:102` · OdemeyeGec() `:108`
+- **`Web/Sayfalar/SiparislerSayfasi.razor`** — Yönetim: dükkanın siparişleri (ilerlet, iptal).
+  Yukle() `:50` · Ilerlet() `:52` · IptalEt() `:62`
+- **`Web/Sayfalar/SiparislerimSayfasi.razor`** — Müşterinin siparişleri ve iptal.
+  Yukle() `:38` · IptalEt() `:41`
+- **`Web/Sayfalar/UrunDetaySayfasi.razor`** — Ürün detayı: görsel, fiyat, adet, sepete ekle, özellikler, uyumlu ürünler.
+  Yukle() `:104` · SepeteEkle() `:106` · FavoriDegistir() `:117`
+- **`Web/Sayfalar/UrunlerSayfasi.razor`** — Yönetim: ürün listesi, filtreler, kâr yüzdesi, en çok satanlar, ürün formu.
+  Yukle() `:236` · Listele() `:239` · Temizle() `:246` · Bos() `:252` · CubukGenisligi() `:256` · KarSinifi() `:260` · YeniAc() `:267` · DuzenleAc() `:273` · StokGirisiAc() `:279` · Kaydet() `:287` · StokGirisiKaydet() `:310` · Sil() `:322`
